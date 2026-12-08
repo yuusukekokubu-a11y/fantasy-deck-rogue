@@ -1,0 +1,413 @@
+// 戦闘エンジン（DOM非依存）
+(function () {
+  'use strict';
+  const CARDS = FD.CARDS;
+
+  function fx(ev) { if (FD.C) FD.C.fx.push(ev); }
+  FD.fx = fx;
+  function tid(t) { return t.isPlayer ? 'p' : FD.C.enemies.indexOf(t); }
+  FD.tid = tid;
+  function hpOf(t) { return t.isPlayer ? FD.S.hp : t.hp; }
+  function setHp(t, v) { if (t.isPlayer) FD.S.hp = v; else t.hp = v; }
+  FD.alive = () => FD.C.enemies.filter(e => !e.dead);
+  FD.randomEnemy = () => { const a = FD.alive(); return a.length ? FD.pick(a) : null; };
+
+  // ===== 状態 =====
+  FD.addSt = function (t, st, n) {
+    t.st[st] = (t.st[st] || 0) + n;
+    if (t.st[st] === 0) delete t.st[st];
+    fx({ t: 'st', tgt: tid(t), st, n });
+  };
+  FD.applySt = function (t, st, n) { // デバフは結界で無効化
+    if (t.dead) return;
+    if (FD.DEBUFFS.includes(st) && t.st.artifact) {
+      t.st.artifact--; if (!t.st.artifact) delete t.st.artifact;
+      fx({ t: 'msg', tgt: tid(t), text: '結界で無効化' });
+      return;
+    }
+    FD.addSt(t, st, n);
+  };
+
+  // ===== ダメージ =====
+  FD.calcAttack = function (src, t, base, isShiv) {
+    let d = base;
+    if (src) {
+      d += (src.st.str || 0) + (src.dmgPlus || 0);
+      if (isShiv) d += (src.st.accuracy || 0);
+      if (src.st.weak) d = Math.floor(d * 0.75);
+    }
+    if (t && t.st.vuln) d = Math.floor(d * 1.5);
+    return Math.max(0, d);
+  };
+  // src が null ならアタックでない（毒・棘・レリックなど）
+  FD.dealDamage = function (src, t, amount, isAttack) {
+    if (t.dead || FD.C.over) return 0;
+    let dmg = amount, blocked = 0;
+    if (t.block > 0) { blocked = Math.min(t.block, dmg); t.block -= blocked; dmg -= blocked; }
+    const before = hpOf(t);
+    setHp(t, Math.max(0, before - dmg));
+    fx({ t: 'dmg', tgt: tid(t), n: dmg, blocked, hp: hpOf(t), block: t.block });
+    if (t.isPlayer) {
+      FD.C.dmgTaken = (FD.C.dmgTaken || 0) + dmg;
+      if (!FD.C.angelUsed && FD.hasRelic('angel') && FD.S.hp > 0 && FD.S.hp < FD.S.maxHp / 2) {
+        FD.C.angelUsed = true; FD.healPlayer(12); fx({ t: 'msg', tgt: 'p', text: '守護天使！' });
+      }
+    } else {
+      FD.S.stats.dmg += dmg;
+    }
+    if (isAttack && src && t.st.thorns && !src.dead) FD.dealDamage(null, src, t.st.thorns, false);
+    if (hpOf(t) <= 0) onDeath(t);
+    else if (!t.isPlayer && t.st.phase2 && t.hp <= t.maxHp / 2) phase2(t);
+    return dmg;
+  };
+  function onDeath(t) {
+    if (t.isPlayer) {
+      if (FD.hasRelic('phoenix') && !FD.S.phoenixUsed) {
+        FD.S.phoenixUsed = true;
+        FD.S.hp = Math.floor(FD.S.maxHp / 2);
+        FD.S.relics = FD.S.relics.filter(r => r !== 'phoenix');
+        fx({ t: 'msg', tgt: 'p', text: '不死鳥の羽で復活！' });
+        fx({ t: 'heal', tgt: 'p', n: FD.S.hp, hp: FD.S.hp });
+        return;
+      }
+      FD.C.over = 'lose';
+      return;
+    }
+    t.dead = true; t.block = 0;
+    fx({ t: 'die', tgt: tid(t) });
+    FD.S.stats.kills++;
+    FD.S.relics.forEach(id => FD.RELICS[id].kill && FD.RELICS[id].kill(t));
+    if (FD.alive().length === 0) FD.C.over = 'win';
+  }
+  function phase2(e) {
+    const p2 = FD.ENEMIES[e.id].phase2;
+    delete e.st.phase2;
+    FD.DEBUFFS.forEach(d => delete e.st[d]);
+    for (const k in p2.st) FD.addSt(e, k, p2.st[k]);
+    e.pat = p2.pattern; e.pi = 0; e.phase = 2;
+    fx({ t: 'msg', tgt: tid(e), text: p2.msg, big: true });
+    chooseIntent(e);
+  }
+
+  FD.healPlayer = function (n) {
+    const before = FD.S.hp;
+    FD.S.hp = Math.min(FD.S.maxHp, FD.S.hp + n);
+    if (FD.C) fx({ t: 'heal', tgt: 'p', n: FD.S.hp - before, hp: FD.S.hp });
+  };
+  function gainBlock(t, n, fromCard) {
+    let b = n + (fromCard ? (t.st.dex || 0) : 0);
+    b = Math.max(0, b);
+    t.block += b;
+    fx({ t: 'block', tgt: tid(t), n: b, block: t.block });
+  }
+  FD.gainBlock = gainBlock;
+
+  // ===== カード移動 =====
+  function mkCard(id, up) { return { id, up: up ? 1 : 0, uid: FD.uid() }; }
+  FD.drawCards = function (n) {
+    const C = FD.C;
+    for (let i = 0; i < n; i++) {
+      if (C.draw.length === 0) {
+        if (C.discard.length === 0) return;
+        C.draw = FD.shuffle(C.discard); C.discard = [];
+        fx({ t: 'shuffle' });
+      }
+      const c = C.draw.pop();
+      if (C.hand.length >= 10) { C.discard.push(c); continue; }
+      C.hand.push(c);
+    }
+  };
+  FD.addToHand = function (id, n, up) {
+    for (let i = 0; i < n; i++) {
+      const c = mkCard(id, up);
+      if (FD.C.hand.length >= 10) FD.C.discard.push(c); else FD.C.hand.push(c);
+    }
+  };
+  function addCardTo(id, n, where) {
+    for (let i = 0; i < n; i++) {
+      const c = mkCard(id, false);
+      if (where === 'draw') FD.C.draw.splice(Math.floor(FD.R() * (FD.C.draw.length + 1)), 0, c);
+      else FD.C.discard.push(c);
+    }
+  }
+
+  // ===== 敵 =====
+  function makeEnemy(id) {
+    const d = FD.ENEMIES[id], S = FD.S;
+    let hp = FD.ri(d.hp[0], d.hp[1]);
+    let dmgPlus = 0;
+    if (d.elite && S.asc >= 1) hp = Math.round(hp * 1.2);
+    if (!d.elite && !d.boss && S.asc >= 2) { hp = Math.round(hp * 1.1); dmgPlus = 1; }
+    if (d.boss && S.asc >= 4) hp = Math.round(hp * 1.15);
+    const e = { id, name: d.name, hp, maxHp: hp, block: 0, st: Object.assign({}, d.init || {}), dmgPlus,
+      pat: d.pattern || null, pi: 0, hist: [], intent: null, dead: false };
+    if (d.pattern) e.pi = d.loopFrom === undefined && !d.boss && !d.elite ? Math.floor(FD.R() * d.pattern.length) : 0;
+    return e;
+  }
+  function chooseIntent(e) {
+    const d = FD.ENEMIES[e.id];
+    let mv;
+    if (e.pat) {
+      mv = e.pat[e.pi % e.pat.length];
+      e.pi++;
+      if (d.loopFrom !== undefined && e.pi >= e.pat.length && e.phase !== 2) e.pi = d.loopFrom;
+    } else {
+      const w = Object.assign({}, d.weights);
+      const h = e.hist;
+      if (h.length >= 2 && h[h.length - 1] === h[h.length - 2] && Object.keys(w).length > 1) delete w[h[h.length - 1]];
+      mv = FD.wpick(w);
+    }
+    e.hist.push(mv); if (e.hist.length > 4) e.hist.shift();
+    e.intent = mv;
+  }
+  FD.chooseIntent = chooseIntent;
+  // 表示用のインテント情報
+  FD.intentInfo = function (e) {
+    const d = FD.ENEMIES[e.id];
+    const m = d.moves[e.intent];
+    if (!m) return null;
+    let dmg = null, hits = 0;
+    for (const f of m.fx) {
+      if (f[0] === 'dmg' || f[0] === 'drain') { dmg = FD.calcAttack(e, FD.C.player, f[1]); hits = f[2] || 1; }
+    }
+    return { name: m.n, it: m.it, dmg, hits };
+  };
+
+  // ===== 戦闘開始 =====
+  FD.startCombat = function (encIds, kind) {
+    const S = FD.S;
+    const C = FD.C = S.combat = {
+      kind, turn: 0, energy: 0, fx: [], over: false, phase: 'player', eidx: 0,
+      player: { isPlayer: true, block: 0, st: {} },
+      enemies: encIds.map(makeEnemy),
+      draw: [], hand: [], discard: [], exhaust: [],
+      attacksThisTurn: 0, cardsThisTurn: 0, drawBonus1: 0, energyBonus1: 0,
+    };
+    S.screen = 'combat';
+    const deck = FD.shuffle(S.deck.map(c => ({ id: c.id, up: c.up, uid: c.uid })));
+    // 天賦は山札の上へ
+    const innate = deck.filter(c => FD.cardDef(c).innate);
+    C.draw = deck.filter(c => !FD.cardDef(c).innate).concat(innate);
+    C.drawBonus1 += Math.max(0, innate.length - 5);
+    C.enemies.forEach(chooseIntent);
+    S.relics.forEach(id => FD.RELICS[id].combatStart && FD.RELICS[id].combatStart());
+    FD.startPlayerTurn();
+  };
+
+  FD.startPlayerTurn = function () {
+    const C = FD.C, p = C.player, S = FD.S;
+    C.turn++;
+    C.phase = 'player';
+    C.attacksThisTurn = 0; C.cardsThisTurn = 0;
+    if (!p.st.barricade) { if (C.turn > 1 || true) p.block = C.turn === 1 ? p.block : 0; }
+    // 毒・火傷
+    tickDots(p);
+    if (C.over) return;
+    C.energy = 3 + FD.relicSum('energy') + (p.st.mana || 0) + (C.turn === 1 ? C.energyBonus1 : 0);
+    if (p.st.demon) FD.addSt(p, 'str', p.st.demon);
+    if (p.st.firePow) FD.alive().forEach(e => FD.applySt(e, 'burn', p.st.firePow));
+    if (p.st.noxious) FD.alive().forEach(e => FD.applySt(e, 'poison', p.st.noxious));
+    if (p.st.blades) FD.addToHand('shiv', p.st.blades, false);
+    S.relics.forEach(id => FD.RELICS[id].turnStart && FD.RELICS[id].turnStart());
+    if (C.over) return;
+    const n = Math.max(0, 5 + FD.relicSum('drawMod') + (p.st.wisdom || 0) + (C.turn === 1 ? C.drawBonus1 : 0));
+    FD.drawCards(n);
+  };
+
+  function tickDots(t) {
+    if (t.st.poison) {
+      const n = t.st.poison;
+      fx({ t: 'msg', tgt: tid(t), text: '毒', col: '#6ed14a' });
+      hpLoss(t, n);
+      if (t.st.poison) { t.st.poison--; if (!t.st.poison) delete t.st.poison; }
+    }
+    if (!t.dead && !FD.C.over && t.st.burn) {
+      const n = t.st.burn;
+      fx({ t: 'msg', tgt: tid(t), text: '火傷', col: '#ff7a2a' });
+      hpLoss(t, n);
+      if (t.st.burn) { t.st.burn = Math.floor(t.st.burn / 2); if (!t.st.burn) delete t.st.burn; }
+    }
+  }
+  // ブロックを無視するHP減少
+  function hpLoss(t, n) {
+    if (t.dead || FD.C.over) return;
+    setHp(t, Math.max(0, hpOf(t) - n));
+    fx({ t: 'dmg', tgt: tid(t), n, blocked: 0, hp: hpOf(t), block: t.block });
+    if (!t.isPlayer) FD.S.stats.dmg += n;
+    if (hpOf(t) <= 0) onDeath(t);
+    else if (!t.isPlayer && t.st.phase2 && t.hp <= t.maxHp / 2) phase2(t);
+    else if (t.isPlayer && !FD.C.angelUsed && FD.hasRelic('angel') && FD.S.hp < FD.S.maxHp / 2) {
+      FD.C.angelUsed = true; FD.healPlayer(12);
+    }
+  }
+  FD.hpLoss = hpLoss;
+
+  // ===== カード使用 =====
+  FD.cardCost = function (card) {
+    const d = FD.cardDef(card);
+    return d.cost;
+  };
+  FD.canPlay = function (i) {
+    const C = FD.C, card = C.hand[i];
+    if (!card || C.phase !== 'player' || C.over) return { ok: false, why: '' };
+    const d = FD.cardDef(card);
+    if (d.unplayable || d.cost === -2) return { ok: false, why: 'このカードは使えない' };
+    if (d.cost > C.energy) return { ok: false, why: 'エネルギーが足りない' };
+    return { ok: true };
+  };
+  FD.needsTarget = function (card) {
+    const d = FD.cardDef(card);
+    return d.tgt === 'enemy';
+  };
+
+  FD.playCard = function (i, ti) {
+    const C = FD.C, S = FD.S, p = C.player;
+    const chk = FD.canPlay(i);
+    if (!chk.ok) return false;
+    const card = C.hand[i];
+    const d = FD.cardDef(card);
+    let target = null;
+    if (d.tgt === 'enemy') {
+      target = C.enemies[ti];
+      if (!target || target.dead) target = FD.alive()[0];
+      if (!target) return false;
+    }
+    let xVal = 0;
+    if (d.cost === -1) { xVal = C.energy; C.energy = 0; }
+    else C.energy -= d.cost;
+    C.hand.splice(i, 1);
+    fx({ t: 'play', id: card.id, name: FD.cardName(card), type: d.type });
+    S.stats.cards++;
+    const isShiv = card.id === 'shiv';
+    const targets = () => d.tgt === 'all' ? FD.alive() : (target && !target.dead ? [target] : []);
+
+    for (const f of d.fx) {
+      if (C.over) break;
+      const [op, a, b] = f;
+      switch (op) {
+        case 'dmg': {
+          const hits = b === 'X' ? xVal : (b || 1);
+          for (let h = 0; h < hits; h++) {
+            if (d.tgt === 'rand') { const t = FD.randomEnemy(); if (t) FD.dealDamage(p, t, FD.calcAttack(p, t, a, isShiv), true); }
+            else for (const t of targets()) FD.dealDamage(p, t, FD.calcAttack(p, t, a, isShiv), true);
+            if (C.over) break;
+          }
+          break;
+        }
+        case 'block': gainBlock(p, a, true); break;
+        case 'draw': FD.drawCards(a); break;
+        case 'energy': C.energy += a; fx({ t: 'energy', n: a }); break;
+        case 'apply': for (const t of targets()) FD.applySt(t, a, b); break;
+        case 'self': FD.addSt(p, a, b); break;
+        case 'heal': FD.healPlayer(a); break;
+        case 'loseHp': hpLoss(p, a); break;
+        case 'add': FD.addToHand(a, b, false); break;
+        case 'gold': if (!FD.hasRelic('scales')) { S.gold += a; fx({ t: 'gold', n: a }); } break;
+        case 'special': special(a, b, target, p); break;
+      }
+    }
+    // 行き先
+    if (d.type === 'power') { /* 消える */ }
+    else if (d.exhaust) C.exhaust.push(card);
+    else C.discard.push(card);
+
+    C.cardsThisTurn++;
+    if (d.type === 'attack') C.attacksThisTurn++;
+    if (!C.over) {
+      if (p.st.afterImage) gainBlock(p, p.st.afterImage, false);
+      if (d.type === 'skill') FD.alive().forEach(e => { if (e.st.enrage) FD.addSt(e, 'str', e.st.enrage); });
+      S.relics.forEach(id => FD.RELICS[id].cardPlayed && FD.RELICS[id].cardPlayed(d));
+    }
+    return true;
+  };
+
+  function special(name, n, target, p) {
+    const C = FD.C;
+    switch (name) {
+      case 'bodyslam': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, p.block), true); break;
+      case 'detonate': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, (target.st.burn || 0) * n), true); break;
+      case 'catalyst': if (target && target.st.poison) FD.addSt(target, 'poison', target.st.poison); break;
+      case 'inferno': FD.alive().forEach(e => { if (e.st.burn) FD.addSt(e, 'burn', e.st.burn); }); break;
+      case 'finisher': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, n * C.attacksThisTurn), true); break;
+      case 'slayer': if (target) {
+        const big = FD.ENEMIES[target.id].elite || FD.ENEMIES[target.id].boss;
+        FD.dealDamage(p, target, FD.calcAttack(p, target, big ? n * 2 : n), true);
+      } break;
+    }
+  }
+
+  // ===== ターン終了 =====
+  FD.endPlayerTurn = function () {
+    const C = FD.C, p = C.player, S = FD.S;
+    if (C.phase !== 'player' || C.over) return;
+    if (p.st.metal) gainBlock(p, p.st.metal, false);
+    S.relics.forEach(id => FD.RELICS[id].turnEnd && FD.RELICS[id].turnEnd());
+    if (p.st.regen) { FD.healPlayer(p.st.regen); p.st.regen--; if (!p.st.regen) delete p.st.regen; }
+    // 手札処理
+    const keep = [];
+    for (const c of C.hand) {
+      const d = FD.cardDef(c);
+      if (d.inHandEnd) hpLoss(p, d.inHandEnd);
+      if (d.ethereal) C.exhaust.push(c);
+      else if (d.retain) keep.push(c);
+      else C.discard.push(c);
+    }
+    C.hand = keep;
+    decDebuffs(p);
+    if (C.over) return;
+    C.phase = 'enemy'; C.eidx = 0;
+  };
+  function decDebuffs(t) {
+    ['vuln', 'weak'].forEach(k => { if (t.st[k]) { t.st[k]--; if (!t.st[k]) delete t.st[k]; } });
+  }
+
+  // 敵1体ぶんの行動。まだ続くなら true
+  FD.enemyStep = function () {
+    const C = FD.C;
+    if (C.phase !== 'enemy' || C.over) return false;
+    while (C.eidx < C.enemies.length && C.enemies[C.eidx].dead) C.eidx++;
+    if (C.eidx >= C.enemies.length) { finishEnemyTurn(); return false; }
+    const e = C.enemies[C.eidx];
+    C.eidx++;
+    enemyAct(e);
+    if (C.over) return false;
+    return true;
+  };
+  function enemyAct(e) {
+    const C = FD.C, p = C.player;
+    e.block = 0;
+    tickDots(e);
+    if (e.dead || C.over) return;
+    const d = FD.ENEMIES[e.id];
+    const mvId = e.intent;
+    const m = d.moves[mvId];
+    fx({ t: 'eact', tgt: tid(e), name: m.n, it: m.it });
+    for (const f of m.fx) {
+      if (C.over || e.dead) break;
+      const [op, a, b, c] = f;
+      switch (op) {
+        case 'dmg': for (let h = 0; h < (b || 1); h++) { if (C.over || e.dead) break; FD.dealDamage(e, p, FD.calcAttack(e, p, a), true); } break;
+        case 'drain': { const dealt = FD.dealDamage(e, p, FD.calcAttack(e, p, a), true); if (dealt > 0 && !e.dead) { e.hp = Math.min(e.maxHp, e.hp + dealt); fx({ t: 'heal', tgt: tid(e), n: dealt, hp: e.hp }); } break; }
+        case 'block': gainBlock(e, a, false); break;
+        case 'self': FD.addSt(e, a, b); break;
+        case 'apply': FD.applySt(p, a, b); break;
+        case 'add': addCardTo(a, b, c || 'discard'); fx({ t: 'msg', tgt: 'p', text: `${CARDS[a].name}×${b}`, col: '#c0a0e0' }); break;
+        case 'heal': e.hp = Math.min(e.maxHp, e.hp + a); fx({ t: 'heal', tgt: tid(e), n: a, hp: e.hp }); break;
+      }
+    }
+    if (e.dead || C.over) return;
+    // 敵のターン終了処理
+    if (e.st.metal) gainBlock(e, e.st.metal, false);
+    if (e.st.ritual) FD.addSt(e, 'str', e.st.ritual);
+    if (e.st.regen) { const h = Math.min(e.st.regen, e.maxHp - e.hp); e.hp += h; fx({ t: 'heal', tgt: tid(e), n: h, hp: e.hp }); e.st.regen--; if (!e.st.regen) delete e.st.regen; }
+    decDebuffs(e);
+    e.acted = true;
+  }
+  function finishEnemyTurn() {
+    const C = FD.C;
+    FD.alive().forEach(e => { if (e.acted || true) chooseIntent(e); e.acted = false; });
+    FD.startPlayerTurn();
+  }
+  // シミュレーション用：敵ターンを一気に進める
+  FD.runEnemyTurn = function () { while (FD.enemyStep()) { /* */ } if (FD.C.phase === 'enemy' && !FD.C.over) FD.enemyStep(); };
+})();

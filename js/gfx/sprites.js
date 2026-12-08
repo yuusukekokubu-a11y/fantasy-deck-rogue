@@ -1,0 +1,577 @@
+// ドット絵の定義と描画。画像ファイルは使わず、文字列のピクセルマップをCanvasに描く
+(function () {
+  'use strict';
+  const SPR = FD.SPR = {};
+  const OUT = '#120c18';
+  function s(name, pal, rows) { SPR[name] = { pal, rows }; }
+
+  // ===== キャラクター =====
+  s('knight', { H: '#b8c4d8', h: '#eef4ff', V: '#2a2a3a', s: '#7ae0ff', A: '#8a9ab8', a: '#5a6a88', y: '#f0c040', S: '#3a62c8', w: '#e8f0ff', g: '#a07030', b: '#6a4a2a', L: '#4a3a3a' }, [
+    '.....hHHHh......',
+    '....hHHHHHH.....',
+    '....HHHHHHHH....',
+    '....HVVVVVVH....',
+    '....HVsVVsVH..w.',
+    '....HHHHHHHH..w.',
+    '...SSAAAAAAa..w.',
+    '..SSySAAyAAAa.w.',
+    '..SyyySAAAAAagg.',
+    '..SSySAAAAAAAg..',
+    '..SSSSbbbbbba...',
+    '...SS.AAAAAA....',
+    '.....AAa..AAa...',
+    '.....AA...AA....',
+    '....LLL...LLL...',
+    '................']);
+  s('mage', { P: '#3a4ab8', y: '#f0d040', F: '#f0c8a0', e: '#2a1a1a', R: '#4a5ad8', r: '#2a3088', o: '#8ae0ff', t: '#8a5a2a', L: '#3a2a2a' }, [
+    '.......PP.......',
+    '......PPPP......',
+    '.....PPyPPP.....',
+    '....PPPPPPPP....',
+    '..PPPPPPPPPPPP..',
+    '.....FFFFFF..o..',
+    '.....FeFFeF.ooo.',
+    '.....FFFFFF..o..',
+    '....RRRRRRRR.t..',
+    '...RRRRyRRRRRF..',
+    '...RRRRyRRRR.t..',
+    '...RRRRRRRRR.t..',
+    '..RRRRRRRRRRRt..',
+    '..RRRRRRRRRRRt..',
+    '..rrrrrrrrrrrt..',
+    '....LL...LL.....']);
+  s('rogue', { C: '#2e6a3a', F: '#f0c8a0', e: '#1a1a1a', M: '#3a3a4a', T: '#6a4a3a', b: '#c0a040', d: '#dde4f0', L: '#2a2020' }, [
+    '................',
+    '......CCCC......',
+    '.....CCCCCC.....',
+    '....CCCCCCCC....',
+    '....CCFFFFCC....',
+    '....CFeFFeFC....',
+    '....CCMMMMCC....',
+    '...CCMMMMMMCC...',
+    '..CCCTTTTTTCCC..',
+    '..CC.TTTTTT.CCd.',
+    '..FF.TTbbTT..Fd.',
+    '.....TTTTTT..dd.',
+    '.....TT..TT.....',
+    '.....TT..TT.....',
+    '....LLL..LLL....',
+    '................']);
+
+  // ===== 敵 =====
+  s('slime', { G: '#5ad04a', g: '#b8ff9a', e: '#102010', m: '#2a5020', d: '#2a8a2a' }, [
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '......GGGG......',
+    '....GGGGGGGG....',
+    '...GGgGGGGGGG...',
+    '..GGgGGGGGGGGG..',
+    '..GGGGGGGGGGGG..',
+    '.GGGGeGGGGeGGGG.',
+    '.GGGGeGGGGeGGGG.',
+    '.GGGGGGGGGGGGGG.',
+    '.GGGGGGmmGGGGGG.',
+    '..dGGGGGGGGGGd..',
+    '...dddddddddd...']);
+  s('goblin', { G: '#7ab84a', r: '#ff3030', t: '#f0f0e0', B: '#7a5030', b: '#4a3020', k: '#d0d8e8', h: '#6a4020' }, [
+    '................',
+    '................',
+    '..G..GGGGG..G...',
+    '..GGGGGGGGGGG...',
+    '...GGrGGGrGG....',
+    '....GGGGGGG.....',
+    '....GGtttGG.....',
+    '.....GGGGG...k..',
+    '....BBBBBBB..k..',
+    '...GBBBBBBBG.k..',
+    '...GBBBBBBBGGh..',
+    '....BBbbbBB.....',
+    '....BB...BB.....',
+    '....GG...GG.....',
+    '...GGG...GGG....',
+    '................']);
+  s('bat', { W: '#5a3a7a', B: '#7a5a9a', r: '#ff4040', t: '#ffffff' }, [
+    '................',
+    '................',
+    '................',
+    'W.............W.',
+    'WW....B..B...WW.',
+    'WWW...BBBB..WWW.',
+    'WWWW.BBBBBB.WWWW',
+    'WWWWWBrBBrBWWWWW',
+    'WWWWWBBBBBBWWWWW',
+    '.WWWWBBttBBWWWW.',
+    '..WW..BBBB..WW..',
+    '...W...BB...W...',
+    '................',
+    '................',
+    '................',
+    '................']);
+  s('wolf', { G: '#8a8a9a', g: '#c0c0cc', r: '#ffd030', n: '#1a1a1a', t: '#ffffff', T: '#6a6a7a', d: '#4a4a5a' }, [
+    '................',
+    '................',
+    '................',
+    '..G.G...........',
+    '..GGGG..........',
+    '.GGGGGG.........',
+    'GrGGGGGG........',
+    'GGGGGGGGGGGGG..T',
+    'nGGGGGGgggggGGTT',
+    '.ttGGGGgggggGGT.',
+    '...GGGGGGGGGGG..',
+    '...GGg.GGGg.GG..',
+    '...GG..GG...GG..',
+    '...GG..GG...GG..',
+    '..ddd.ddd..ddd..',
+    '................']);
+  s('shroom', { R: '#d83a3a', w: '#fff0e0', r: '#8a2020', S: '#f0e0c0', e: '#2a1a1a', m: '#8a4a3a', s: '#b0a080' }, [
+    '................',
+    '.....RRRRRR.....',
+    '...RRRwRRRRRR...',
+    '..RRwwRRRRwwRR..',
+    '.RRRRRRRRRwwRRR.',
+    '.RRwwRRRRRRRRRR.',
+    '.RRRRRRRwwRRRRR.',
+    '..rrrrrrrrrrrr..',
+    '.....SSSSSS.....',
+    '.....SeSSeS.....',
+    '.....SSSSSS.....',
+    '.....SSmmSS.....',
+    '....SSSSSSSS....',
+    '....SSSSSSSS....',
+    '....ssssssss....',
+    '................']);
+  s('orc', { G: '#5a9a4a', r: '#ff3030', t: '#fff8e0', a: '#c0c8d8', H: '#7a5030', M: '#6a6a7a', y: '#e0b030', b: '#4a3020', P: '#5a4030' }, [
+    '................',
+    '.....GGGGGG.....',
+    '....GGGGGGGG....',
+    '....GrGGGGrG....',
+    '....GGGGGGGG....',
+    '....GtGGGGtG....',
+    '..aa.GGGGGG.....',
+    '.aaa.MMMMMM.....',
+    '.aaHGMMMMMMGG...',
+    '..aHGMMyyMMGGG..',
+    '...HGMMMMMMGG...',
+    '...H.bbbbbb.G...',
+    '...H.PPPPPP.....',
+    '.....PP..PP.....',
+    '.....GG..GG.....',
+    '....GGG..GGG....']);
+  s('treant', { l: '#2a6a2a', L: '#5ab04a', T: '#7a5a3a', y: '#f0ff60', m: '#2a1a10', B: '#5a4028', t: '#5a4028', R: '#4a3020' }, [
+    '..l...l.l...l...',
+    '.lll.lllll.lll..',
+    'llLllLLlLLlLLll.',
+    '.lLLLLLLLLLLLl..',
+    '..lLLLLLLLLLl...',
+    '....TTTTTTTT....',
+    '...TTTTTTTTTT...',
+    '...TTyTTTTyTT...',
+    '...TTTTTTTTTT...',
+    '..TTTTTmmmTTTT..',
+    '.BTTTTTTTTTTTTB.',
+    'BB.TTTTTTTTTT.BB',
+    '...TTtTTTTtTT...',
+    '..TTT.TTTT.TTT..',
+    '.RR..RR..RR..RR.',
+    'RR..RR....RR..RR']);
+  s('skeleton', { W: '#e8e4d0', e: '#201818', n: '#403830', t: '#201818', s: '#c0c8d8', h: '#8a6030' }, [
+    '................',
+    '.....WWWWWW.....',
+    '....WWWWWWWW....',
+    '....WeeWWeeW....',
+    '....WeeWWeeW....',
+    '....WWWnnWWW....',
+    '.....WtWtWt.....',
+    '......WWWW...s..',
+    '....WW.WW.WW.s..',
+    '...W.WWWWWW.Ws..',
+    '...W.W.WW.W.hh..',
+    '...W.WWWWWW.....',
+    '......W..W......',
+    '.....WW..WW.....',
+    '.....W....W.....',
+    '....WW....WW....']);
+  s('golem', { R: '#9a8a7a', r: '#6a5a4a', y: '#60f0ff', c: '#40c0ff' }, [
+    '................',
+    '....RRRRRRRR....',
+    '...RRRRRRRRRR...',
+    '...RRyRRRRyRR...',
+    '...RRRRRRRRRR...',
+    '..rrRRRRRRRRrr..',
+    '.RRRRrRRRRrRRRR.',
+    'RRRRRRRccRRRRRRR',
+    'RRR.RRRccRRRR.RR',
+    'RRR.RRRrRRRRR.RR',
+    'rrr.RRRRRRRRR.rr',
+    'rrr.RRRRRRRRR.rr',
+    '....RRRR.RRRR...',
+    '....RRR...RRR...',
+    '...RRRR...RRRR..',
+    '...rrrr...rrrr..']);
+  s('snake', { S: '#8a5ac0', b: '#e0c080', y: '#ffe030', t: '#ff3040' }, [
+    '................',
+    '...SSSS.........',
+    '..SSSSSS........',
+    '.SySSSSSS.......',
+    'tSSSSSSSS.......',
+    'tt.bbSSSS.......',
+    '....bSSSS.......',
+    '.....SSSS.......',
+    '....SSSS........',
+    '...SSSSb..SSS...',
+    '..SSSSbbSSSSSS..',
+    '.SSSbbbbbSSSSSS.',
+    '.SSbbbbbbbbSSSS.',
+    '..SSSSSSSSSSSS..',
+    '...SSSSSSSSSS...',
+    '................']);
+  s('harpy', { H: '#c04a8a', F: '#f0c8a0', e: '#2a1a1a', W: '#8a6ab0', B: '#6a4a90', k: '#e0b030' }, [
+    '................',
+    '.....HHHH.......',
+    '....HHHHHH......',
+    '....HFFFFH......',
+    '....FeFFeF......',
+    'W...HFFFFH....W.',
+    'WW...FFFF....WW.',
+    'WWW.FFFFFF..WWW.',
+    'WWWWWFFFFFWWWWW.',
+    '.WWWWFFFFFWWWW..',
+    '..WWWBBBBBWWW...',
+    '....BBBBBBB.....',
+    '.....BB.BB......',
+    '.....kk.kk......',
+    '....kkk.kkk.....',
+    '................']);
+  s('eye', { P: '#8a3ab0', W: '#f8f0f0', I: '#e03030', K: '#101010', t: '#6a2a90', p: '#6a2a90' }, [
+    '................',
+    '...t..t..t..t...',
+    '....t.t..t.t....',
+    '.....PPPPPP.....',
+    '...PPPPPPPPPP...',
+    '..PPWWWWWWWWPP..',
+    '.PPWWWWIIWWWWPP.',
+    '.PWWWWIIKIIWWWP.',
+    '.PWWWWIKKKIWWWP.',
+    '.PWWWWIIKIIWWWP.',
+    '.PPWWWWIIWWWWPP.',
+    '..PPWWWWWWWWPP..',
+    '...PPPPPPPPPP...',
+    '.....PPPPPP.....',
+    '......p..p......',
+    '.....p....p.....']);
+  s('dragon', { D: '#c03a3a', b: '#f0c080', y: '#ffe030', h: '#f0e0c0', W: '#8a2a2a', t: '#ff9030', T: '#a02a2a', k: '#f0e0c0' }, [
+    '................',
+    '..h.......W.....',
+    '.hhD.....WWW....',
+    '.DDDD...WWWWW...',
+    'DyDDDD.WWWWWWW..',
+    'DDDDDDDWWWWWW...',
+    'tt.DDDDDDWWW....',
+    '...DDDDDDDD.....',
+    '....DbbbDDDD....',
+    '....DbbbDDDDD...',
+    '....DbbDDDDDDD..',
+    '.....DDDD.DDDDDT',
+    '....DD..DD..DTT.',
+    '...kk...kk......',
+    '................',
+    '................']);
+  s('demon', { H: '#e0d0c0', D: '#c03030', y: '#ffe030', t: '#ffffff', W: '#5a1a2a' }, [
+    '................',
+    '..H..........H..',
+    '..HH.DDDDDD.HH..',
+    '...HDDDDDDDDH...',
+    '....DyyDDyyD....',
+    '....DDDDDDDD....',
+    '....DDtttDDD....',
+    'W....DDDDDD....W',
+    'WW.DDDDDDDDDD.WW',
+    'WWWDDDDDDDDDDWWW',
+    'WW.DD.DDDDD.DDWW',
+    'W..DD.DDDDD.DD.W',
+    '......DD.DD.....',
+    '......DD.DD.....',
+    '.....DDD.DDD....',
+    '................']);
+
+  // ===== 背景・イベント用 =====
+  s('fountain', { S: '#8a8aa0', s: '#5a5a70', W: '#60b0ff', w: '#c0e8ff' }, [
+    '................',
+    '.......w........',
+    '......wWw.......',
+    '.......W........',
+    '......SSS.......',
+    '.......S........',
+    '...w...S...w....',
+    '..wW..SSS..Ww...',
+    '.SSSSSSSSSSSSS..',
+    '.SWWwWWWWWwWWS..',
+    '.SWWWWwWWWWWWS..',
+    '.SSSSSSSSSSSSS..',
+    '..sssssssssss...',
+    '................',
+    '................',
+    '................']);
+  s('chest', { B: '#8a5a2a', b: '#5a3a1a', G: '#f0c040', g: '#a07020' }, [
+    '................',
+    '................',
+    '................',
+    '................',
+    '...BBBBBBBBBB...',
+    '..BbbbbbbbbbbB..',
+    '..BBBBBBBBBBBB..',
+    '..GGGGGGGGGGGG..',
+    '..BBBBBGGBBBBB..',
+    '..BbbbbGgbbbbB..',
+    '..BbbbbbbbbbbB..',
+    '..BbbbbbbbbbbB..',
+    '..GGGGGGGGGGGG..',
+    '................',
+    '................',
+    '................']);
+  s('shrine', { S: '#a0a0b0', s: '#6a6a80', R: '#8a3030', G: '#f0d060', F: '#ff9030' }, [
+    '................',
+    '.......RR.......',
+    '.....RRRRRR.....',
+    '...RRRRRRRRRR...',
+    '.....SSSSSS.....',
+    '.....S.GG.S.....',
+    '.....S.GG.S.....',
+    '.....SGGGGS.....',
+    '.....S.GG.S.....',
+    '.F...S.GG.S...F.',
+    '.s...SSSSSS...s.',
+    '.s..SSSSSSSS..s.',
+    '.s.SSSSSSSSSS.s.',
+    '.ssssssssssssss.',
+    '................',
+    '................']);
+  s('ghost', { W: '#c0e0ff', w: '#80a0d0', e: '#203050', A: '#8a9ab0' }, [
+    '................',
+    '.....WWWWWW.....',
+    '....WWWWWWWW....',
+    '...WWeeWWeeWW...',
+    '...WWeeWWeeWW...',
+    '...WWWWWWWWWW...',
+    '...WWWWeeWWWW...',
+    '..AAWWWWWWWWAA..',
+    '..AAAWWWWWWAAA..',
+    '...WWWWWWWWWW...',
+    '...WWWWWWWWWW...',
+    '...wWWWWWWWWw...',
+    '...ww.wWWw.ww...',
+    '....w..ww..w....',
+    '.......w........',
+    '................']);
+  s('campfire', { F: '#ff9030', f: '#ffe060', r: '#d03020', L: '#7a4a2a', l: '#4a2a1a', S: '#8a8a9a' }, [
+    '................',
+    '................',
+    '.......r........',
+    '......rr........',
+    '......rFr..r....',
+    '.....rFFr.rr....',
+    '....rFFfFrFr....',
+    '....rFffffFr....',
+    '...rFfffffFFr...',
+    '...rFfffffffr...',
+    '....rFfffffr....',
+    '..LLlLLLLLlLL...',
+    '.SlLLLlLLLLLlS..',
+    '.SSSSSSSSSSSSS..',
+    '................',
+    '................']);
+  s('anvil', { A: '#6a6a80', a: '#3a3a50', h: '#c0c8d8', H: '#8a5a2a', S: '#ffe060' }, [
+    '................',
+    '................',
+    '..........hh....',
+    '.........hhhh...',
+    '..S.......H.....',
+    '.S.S.....H......',
+    '..S.....H.......',
+    '..AAAAAAAAAAA...',
+    'AAAAAAAAAAAA....',
+    '.aaAAAAAAAAa....',
+    '.....AAAA.......',
+    '.....AAAA.......',
+    '....AAAAAA......',
+    '...aaaaaaaa.....',
+    '................',
+    '................']);
+  s('merchant', { P: '#3a8a4a', y: '#f0d040', F: '#f0c8a0', e: '#2a1a1a', R: '#8a6a3a', r: '#5a4020', B: '#c08040', b: '#8a5020' }, [
+    '................',
+    '......PPPP......',
+    '.....PPPPPP.....',
+    '...PPPPyPPPPP...',
+    '.....FFFFFF.....',
+    '.....FeFFeF.....',
+    '.....FFFFFF.....',
+    '....RRRRRRRR....',
+    '...RRRRRRRRRR...',
+    '..BBBBBBRRRRRR..',
+    '..BbbbbBRRRRRR..',
+    '..BbybbBRRRRRR..',
+    '..BbbbbBRRRRRR..',
+    '..BBBBBBrrrrrr..',
+    '.....RR...RR....',
+    '................']);
+
+  // パレット差し替え（色違いの敵）
+  FD.PALS = {
+    purple: { G: '#a04ad0', g: '#e0b0ff', d: '#6a2a8a', m: '#3a1050' },
+    gold: { G: '#e8c030', g: '#fff4a0', d: '#a07a10', m: '#6a4a10' },
+    bandit: { C: '#7a4a2a', M: '#a02a2a', T: '#4a4a5a' },
+    cultist: { P: '#3a2050', R: '#4a2a6a', r: '#2a1040', F: '#d0c0d0', e: '#ff3030', y: '#c040ff', o: '#c040ff' },
+    vampire: { P: '#1a1a2a', R: '#202030', r: '#a01a2a', F: '#e8e0f0', e: '#ff2020', y: '#ff2020', o: '#ff3040', t: '#3a3a4a' },
+    minotaur: { G: '#8a5a3a', M: '#5a3a2a', P: '#3a2a1a', a: '#d0d0e0' },
+    lich: { W: '#c8e0c0', e: '#a040ff', n: '#3a2050', s: '#a040ff', h: '#5a2a8a' },
+    stone: { H: '#6a6a7a', F: '#9a9aaa', W: '#5a5a6a', B: '#7a7a8a', e: '#ff4040', k: '#4a4a5a' },
+    dark: { H: '#3a3a4a', h: '#5a5a6a', A: '#2a2a3a', a: '#1a1a2a', s: '#ff3030', S: '#5a1a2a', y: '#a02030', w: '#a090c0', V: '#0a0a10' },
+    wyvern: { D: '#4a8a4a', W: '#2a5a3a', T: '#3a7a3a', b: '#d0e0a0' },
+    imp: { D: '#e05a30', W: '#8a2a1a' },
+    lord: { D: '#5a2a8a', W: '#2a0a3a', H: '#f0d040', y: '#ff3030' },
+    hydra: { S: '#3a9a6a', b: '#d0e0a0' },
+    iron: { R: '#7a8aa0', r: '#4a5a70', y: '#ff5030', c: '#ff5030' },
+  };
+
+  // ===== アイコン（10x10） =====
+  const IC = FD.ICONS = {};
+  function ic(name, pal, rows) { IC[name] = { pal, rows }; }
+  ic('sword', { a: '#e8f0ff', b: '#8a5a2a', c: '#f0c040' }, ['........aa', '.......aaa', '......aaa.', '.....aaa..', '....aaa...', '.c.aaa....', '..ccc.....', '..bc......', '.b..c.....', 'b.........']);
+  ic('swords', { a: '#e8f0ff', b: '#8a5a2a', c: '#f0c040' }, ['a........a', 'aa......aa', '.aa....aa.', '..aa..aa..', '...aaaa...', '...caac...', '..cc..cc..', '.bc....cb.', 'bb......bb', '..........']);
+  ic('shield', { a: '#c0c8d8', b: '#3a62c8', c: '#f0c040' }, ['.aaaaaaaa.', 'aabbbbbbaa', 'abbbccbbba', 'abbbccbbba', 'abccccccba', 'abbbccbbba', '.abbccbba.', '.abbbbbba.', '..abbbba..', '...aaaa...']);
+  ic('fist', { a: '#f0c8a0', b: '#c08a60' }, ['..........', '..aaaaaa..', '.abababa..', '.aaaaaaaa.', '.aaaaaaaa.', '.aaaaaaab.', '..aaaaaab.', '..aaaaaa..', '...bbbb...', '...bbbb...']);
+  ic('boot', { a: '#5a3a2a', b: '#a07040' }, ['...aaaa...', '...abba...', '...abba...', '...abba...', '...abba...', '..aabbaa..', '.aabbbbaaa', '.abbbbbbba', '.aaaaaaaaa', '..........']);
+  ic('hammer', { a: '#9aa4b8', b: '#e0e8f0', c: '#8a5a2a' }, ['.aaaaaaa..', '.abbbbba..', '.aaaaaaa..', '....c.....', '....c.....', '....c.....', '....c.....', '....c.....', '....c.....', '..........']);
+  ic('spike', { a: '#b5c46a', b: '#e8f0a0' }, ['....a.....', '...aba....', 'a..aba..a.', 'ab.aba.ab.', 'aba.a.aba.', '.abaaaba..', '..ababa...', '.abbbbba..', 'aaaaaaaaa.', '..........']);
+  ic('heart', { a: '#8a1a2a', b: '#ff4a5a' }, ['..........', '.aa...aa..', 'abba.abba.', 'abbbabbba.', 'abbbbbbba.', '.abbbbba..', '..abbba...', '...aba....', '....a.....', '..........']);
+  ic('wind', { a: '#c0e0ff', b: '#80b0e0' }, ['..........', '..aaaaa...', '.......a..', 'aaaaaaaa..', '..........', '.bbbbbbb..', '........b.', '..aaaaaa..', '........a.', '.......a..']);
+  ic('skull', { a: '#e8e4d0', b: '#201818' }, ['..aaaaaa..', '.aaaaaaaa.', 'aaaaaaaaaa', 'abbaaaabba', 'abbaaaabba', 'aaaaabaaaa', '.aaaaaaaa.', '..ababab..', '..aaaaaa..', '..........']);
+  ic('holy', { a: '#fff0a0', b: '#ffffff' }, ['....a.....', '.a..a..a..', '..a.b.a...', '...bbb....', 'aabbbbbaa.', '...bbb....', '..a.b.a...', '.a..a..a..', '....a.....', '..........']);
+  ic('orb', { a: '#3a4ab8', b: '#8ab4ff', c: '#ffffff', d: '#8a5a2a' }, ['...aaaa...', '..abbbba..', '.abccbbba.', '.abcbbbba.', '.abbbbbba.', '.abbbbbba.', '..abbbba..', '...aaaa...', '..dddddd..', '.dddddddd.']);
+  ic('fire', { a: '#c02010', b: '#ff8020', c: '#ffe060' }, ['....a.....', '...aa.....', '...aba..a.', '..abba.aa.', '..abbbaba.', '.abbcbbba.', '.abccccba.', '.abcccbba.', '..abbbba..', '...aaaa...']);
+  ic('book', { a: '#5a3a8a', b: '#f0e8d0' }, ['..........', '.aaaa.aaaa', '.abbb.bbba', '.abbb.bbba', '.abbb.bbba', '.abbb.bbba', '.abbb.bbba', '.aaaaaaaaa', '......a...', '..........']);
+  ic('bolt', { a: '#ffe040' }, ['.....aaa..', '....aaa...', '...aaa....', '..aaaaaa..', '.....aa...', '....aa....', '...aa.....', '..aa......', '.a........', '..........']);
+  ic('ice', { a: '#4a8ad0', b: '#c0f0ff' }, ['....a.....', '...aba....', '...aba....', '..abbba...', 'a.abbba.a.', 'ab.aba.ab.', 'abbabaabba', '.abbbbbba.', '..aaaaaa..', '..........']);
+  ic('arrow', { a: '#e0e8ff', b: '#c05030' }, ['......aaaa', '.......aaa', '......a.aa', '.....a...a', '....a.....', '...a......', 'b.a.......', '.b........', 'bbb.......', '..........']);
+  ic('boom', { a: '#ff5020', b: '#ffa030', c: '#fff080' }, ['a...a...a.', '.a.aaa.a..', '..abbba...', '.abbcbba..', 'aabcccbaa.', '.abbcbba..', '..abbba...', '.a.aaa.a..', 'a...a...a.', '..........']);
+  ic('star', { a: '#c09020', b: '#ffe060' }, ['....a.....', '....a.....', '...aba....', 'aaabbbaaa.', '.abbbbba..', '..abbba...', '..ab.ba...', '.ab...ba..', '.a.....a..', '..........']);
+  ic('hourglass', { a: '#a07040', b: '#f0d080' }, ['aaaaaaaaa.', '.abbbbba..', '..abbba...', '...aba....', '....a.....', '...a.a....', '..a.b.a...', '.abbbbba..', 'aaaaaaaaa.', '..........']);
+  ic('dagger', { a: '#dde4f0', b: '#6a4a2a', c: '#c0a040' }, ['..........', '.......aa.', '......aaa.', '.....aaa..', '....aaa...', '..c.aa....', '...cc.....', '..bcc.....', '.bb..c....', '..........']);
+  ic('cloud', { a: '#4a8a3a', b: '#8ad16a', c: '#6ed14a' }, ['..........', '...aaa....', '..abbba...', '.abbbbbaa.', 'abbbbbbbba', 'abbbbbbbba', '.aaaaaaaa.', '..c..c..c.', '.c..c..c..', '..........']);
+  ic('potion', { a: '#c0c8d8', b: '#6ed14a', c: '#ffffff' }, ['...aaa....', '....a.....', '...a.a....', '..a...a...', '.abbbbba..', '.abcbbba..', '.abbbbba..', '..abbba...', '...aaa....', '..........']);
+  ic('coin', { a: '#a07010', b: '#f0c030', c: '#fff0a0' }, ['..aaaaa...', '.abbbbba..', 'abbcbbbba.', 'abcbbbbba.', 'abcbbbbba.', 'abbbbbbba.', '.abbbbba..', '..aaaaa...', '..........', '..........']);
+  ic('crown', { a: '#f0c030', b: '#e03040', c: '#60c0ff' }, ['..........', '..........', 'a...a...a.', 'aa.aca.aa.', 'aaaaaaaaa.', 'abaabaaba.', 'aaaaaaaaa.', '..........', '..........', '..........']);
+  ic('drop', { a: '#2a8a2a', b: '#6ed14a', c: '#d0ffc0' }, ['....a.....', '....a.....', '...aba....', '...aba....', '..abbba...', '.abbbbba..', '.abcbbba..', '.abbbbba..', '..abbba...', '...aaa....']);
+  ic('swirl', { a: '#c0a0e0' }, ['..aaaaa...', '.a.....a..', 'a..aaa..a.', 'a.a...a.a.', 'a.a.a.a.a.', 'a.a..a..a.', 'a..aa..a..', '.a....a...', '..aaaa....', '..........']);
+  ic('crack', { a: '#e8a33a' }, ['....a.....', '...aa.....', '....a.....', '.....a....', '....aa....', '...a......', '...aa.....', '....a.....', '....aa....', '..........']);
+  ic('chain', { a: '#8a8aa0', b: '#5a5a70' }, ['aaa.......', 'a.a.......', 'aaabbb....', '..bb.b....', '..bbbaaa..', '....aa.a..', '....aaabbb', '......b..b', '......bbbb', '..........']);
+  ic('down', { a: '#9b7de0' }, ['...aaa....', '...aaa....', '...aaa....', '...aaa....', 'aaaaaaaaa.', '.aaaaaaa..', '..aaaaa...', '...aaa....', '....a.....', '..........']);
+  ic('eye', { a: '#e0d0ff', b: '#c04ae8', c: '#101010' }, ['..........', '..aaaaa...', '.a.....a..', 'a..bbb..a.', 'a.bbcbb.a.', 'a..bbb..a.', '.a.....a..', '..aaaaa...', '..........', '..........']);
+  ic('gem', { a: '#2a6ab0', b: '#60c0ff', c: '#ffffff' }, ['..........', '..aaaaaa..', '.abbccbba.', 'abbbbbbbba', '.abbbbbba.', '..abbbba..', '...abba...', '....aa....', '..........', '..........']);
+  ic('ring', { a: '#e0b030', b: '#c02040', c: '#ff8090' }, ['....bb....', '...bccb...', '....bb....', '..aaaaaa..', '.aa....aa.', '.a......a.', '.a......a.', '.aa....aa.', '..aaaaaa..', '..........']);
+  ic('anchor', { a: '#8aa0b8' }, ['....aa....', '...a..a...', '....aa....', '..aaaaaa..', '....aa....', '....aa....', 'a...aa...a', 'aa..aa..aa', '.aaaaaaaa.', '...aaaa...']);
+  ic('bell', { a: '#a07010', b: '#f0d060', c: '#a07010' }, ['....a.....', '...aaa....', '..abbba...', '..abbba...', '.abbbbba..', '.abbbbba..', 'abbbbbbba.', 'aaaaaaaaa.', '....c.....', '..........']);
+  ic('bag', { a: '#6a4020', b: '#b08050', c: '#f0c030' }, ['...a..a...', '....aa....', '...abba...', '..abbbba..', '.abbbbbba.', '.abbccbba.', '.abbbbbba.', '..abbbba..', '...aaaa...', '..........']);
+  ic('fang', { a: '#a0a0a0', b: '#f8f8f0' }, ['aaaaaaaaa.', 'abbbbbbba.', '.abbbbba..', '.abbbbba..', '..abbba...', '..abbba...', '...aba....', '...aba....', '....a.....', '..........']);
+  ic('cup', { a: '#a07010', b: '#f0d060', c: '#80d0ff' }, ['aaaaaaaaa.', 'abcccccba.', 'abbbbbbba.', '.abbbbba..', '..abbba...', '...aba....', '....a.....', '...aaa....', '..aaaaa...', '..........']);
+  ic('feather', { a: '#c04010', b: '#ff9040', c: '#f0e0c0' }, ['........aa', '......aaba', '.....abba.', '....abba..', '...abba...', '..abba....', '..aba.....', '.c........', 'c.........', '..........']);
+  ic('gear', { a: '#8a7050', b: '#c0a070' }, ['...a..a...', '..aaaaaa..', '.aabbbbaa.', 'aab....baa', '.ab....ba.', '.ab....ba.', 'aab....baa', '.aabbbbaa.', '..aaaaaa..', '...a..a...']);
+  ic('cloak', { a: '#3a2a5a', b: '#7060a0' }, ['...aaaa...', '..abbbba..', '..ab..ba..', '.abb..bba.', '.abbbbbba.', 'abbbbbbbba', 'abbbbbbbba', 'abbbbbbbba', 'aaaaaaaaaa', '..........']);
+  ic('scales', { a: '#c0a030', b: '#f0d060' }, ['....a.....', 'aaaaaaaaa.', 'a...a...a.', 'a...a...a.', 'aa..a..aa.', 'bb..a..bb.', '....a.....', '...aaa....', '..aaaaa...', '..........']);
+  ic('apple', { a: '#e03030', b: '#6a4020', c: '#5ad04a' }, ['.....b....', '....b.cc..', '..aaabaa..', '.aaaaaaaa.', '.acaaaaaa.', '.aaaaaaaa.', '.aaaaaaaa.', '..aaaaaa..', '...a..a...', '..........']);
+  ic('quest', { a: '#f0e0a0' }, ['..aaaaa...', '.aa...aa..', '.aa...aa..', '......aa..', '.....aa...', '....aa....', '....aa....', '..........', '....aa....', '....aa....']);
+  ic('chest', { a: '#5a3a1a', b: '#b07a3a', c: '#f0c040' }, ['..........', '.aaaaaaaa.', 'abbbbbbbba', 'abbbbbbbba', 'aaaacaaaaa', 'abbbccbbba', 'abbbbbbbba', 'abbbbbbbba', 'aaaaaaaaaa', '..........']);
+  ic('drum', { a: '#8a3020', b: '#e0c090', c: '#c06040' }, ['.bbbbbbb..', 'baaaaaaab.', 'bcbcbcbcb.', 'bbcbcbcbb.', 'bcbcbcbcb.', 'bbcbcbcbb.', 'baaaaaaab.', '.bbbbbbb..', '..........', '..........']);
+  ic('glasses', { a: '#d0d0e0', b: '#80c0ff' }, ['..........', '..........', 'aaaa..aaaa', 'abba..abba', 'abbaaaabba', 'abba..abba', 'aaaa..aaaa', '..........', '..........', '..........']);
+  ic('up', { a: '#e85b4a' }, ['....a.....', '...aaa....', '..aaaaa...', '.aaaaaaa..', 'aaaaaaaaa.', '...aaa....', '...aaa....', '...aaa....', '...aaa....', '..........']);
+  // 別名
+  const AL = { shieldbash: ['shield'], arc: ['sword', { a: '#ffe0a0' }], armor: ['shield', { b: '#8a9ab8' }], castle: ['shield', { b: '#6a6a80' }], ward: ['shield', { a: '#8ab4ff', b: '#2a3a8a', c: '#8ae0ff' }],
+    roar: ['boom', { a: '#9b7de0', b: '#c0a0ff', c: '#ffffff' }], swordbig: ['sword', { a: '#ffd0a0', c: '#e03040' }], bulb: ['star'], daggers: ['swords', { a: '#dde4f0', b: '#6a4a2a' }],
+    poisondagger: ['dagger', { a: '#8ae06a' }], wing: ['feather', { a: '#c0c0d0', b: '#ffffff' }], amulet: ['gem', { a: '#2a8a6a', b: '#70e0a0' }], buff: ['up'] };
+  for (const k in AL) { const [base, pal] = AL[k]; IC[k] = { pal: Object.assign({}, IC[base].pal, pal || {}), rows: IC[base].rows }; }
+
+  // ===== 描画 =====
+  const cache = {};
+  // ピクセルマップ → 等倍キャンバス（輪郭線つき）
+  function build(def, palOver, flip, outline) {
+    const pal = Object.assign({}, def.pal, palOver || {});
+    const rows = def.rows;
+    const h = rows.length, w = Math.max(...rows.map(r => r.length));
+    const pad = outline ? 1 : 0;
+    const cv = mkCanvas(w + pad * 2, h + pad * 2);
+    let top = 0; while (top < h && !rows[top].replace(/[. ]/g, '')) top++;
+    cv.topY = top;
+    const ctx = cv.getContext('2d');
+    const filled = (x, y) => y >= 0 && y < h && x >= 0 && x < w && rows[y][x] && rows[y][x] !== '.' && rows[y][x] !== ' ';
+    if (outline) {
+      ctx.fillStyle = OUT;
+      for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++) {
+        if (filled(x, y)) continue;
+        if (filled(x - 1, y) || filled(x + 1, y) || filled(x, y - 1) || filled(x, y + 1)) {
+          const dx = flip ? (w - 1 - x) : x;
+          ctx.fillRect(dx + pad, y + pad, 1, 1);
+        }
+      }
+    }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const ch = rows[y][x];
+      if (!filled(x, y)) continue;
+      ctx.fillStyle = pal[ch] || '#ff00ff';
+      ctx.fillRect((flip ? (w - 1 - x) : x) + pad, y + pad, 1, 1);
+    }
+    return cv;
+  }
+  function mkCanvas(w, h) {
+    if (typeof document !== 'undefined') { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+    return { width: w, height: h, getContext: () => ({ fillRect() {}, drawImage() {} }) };
+  }
+  FD.spriteBase = function (name, palName, flip) {
+    const key = 's:' + name + ':' + (palName || '') + ':' + (flip ? 1 : 0);
+    if (!cache[key]) cache[key] = build(SPR[name], palName ? FD.PALS[palName] : null, flip, true);
+    return cache[key];
+  };
+  FD.iconBase = function (name, tint) {
+    const key = 'i:' + name + ':' + (tint || '');
+    if (!cache[key]) {
+      const def = IC[name] || IC.quest;
+      cache[key] = build(def, tint ? { a: tint } : null, false, true);
+    }
+    return cache[key];
+  };
+  // 王冠・角などの飾り
+  const CROWN = { pal: { a: '#f0c030', b: '#e03040', c: '#fff0a0' }, rows: ['a..a..a', 'aa.b.aa', 'acaaaca', 'aaaaaaa'] };
+  const HORNS = { pal: { a: '#f0e8d0', b: '#b0a890' }, rows: ['a..........a', 'ab........ba', '.ab......ba.', '..b......b..'] };
+  FD.overlay = function (kind) {
+    const key = 'o:' + kind;
+    if (!cache[key]) cache[key] = build(kind === 'crown' ? CROWN : HORNS, null, false, true);
+    return cache[key];
+  };
+
+  // canvas 要素に描く。opts: {spr, pal, icon, tint, flip, crown, horns}
+  FD.paintCanvas = function (cv) {
+    const d = cv.dataset;
+    const ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    let base;
+    if (d.icon) base = FD.iconBase(d.icon, d.tint || null);
+    else if (d.spr) base = FD.spriteBase(d.spr, d.pal || null, d.flip === '1');
+    if (!base) return;
+    const sc = Math.max(1, Math.floor(Math.min(cv.width / base.width, cv.height / base.height)));
+    const ox = Math.floor((cv.width - base.width * sc) / 2), oy = d.icon ? Math.floor((cv.height - base.height * sc) / 2) : cv.height - base.height * sc;
+    ctx.drawImage(base, ox, oy, base.width * sc, base.height * sc);
+    if (d.crown || d.horns) {
+      const o = FD.overlay(d.crown ? 'crown' : 'horns');
+      const cx = ox + (base.width * sc - o.width * sc) / 2;
+      const ty = oy + (base.topY || 0) * sc;
+      ctx.drawImage(o, Math.floor(cx), d.crown ? ty - o.height * sc + sc * 2 : ty - sc, o.width * sc, o.height * sc);
+    }
+  };
+  FD.paintAll = function (root) {
+    (root || document).querySelectorAll('canvas[data-spr],canvas[data-icon]').forEach(FD.paintCanvas);
+  };
+})();
