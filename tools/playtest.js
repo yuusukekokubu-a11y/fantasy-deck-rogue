@@ -20,7 +20,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   await page.goto(URL);
   await page.waitForSelector('.title-scr');
   await page.addScriptTag({ content: AI_SRC });
-  await page.evaluate((ch) => { FD.M.chars[ch] = true; FD.UI.charSel = ch; FD.M.settings.speed = 2; FD.M.settings.sound = false; }, CHAR);
+  await page.evaluate((ch) => { FD.M.chars[ch] = true; FD.UI.charSel = ch; FD.M.settings.speed = 2; FD.M.settings.sound = false; FD.M.tutorialSeen = true; }, CHAR);
   const shot = async name => page.screenshot({ path: path.join(OUT, `${W}x${H}_${name}.png`) });
   await shot('01_title');
   const tap = async sel => { await page.locator(sel).first().click(); await page.waitForTimeout(60); };
@@ -61,6 +61,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
       await idle();
       const after = await page.evaluate(() => JSON.stringify({ hp: FD.S.hp, hand: FD.C.hand.map(c => c.uid), e: FD.C.enemies.map(e => e.hp) }));
       if (before !== after) errors.push('resume mismatch ' + before + ' / ' + after);
+      await page.waitForTimeout(600);
       await shot('resume_combat');
       continue;
     }

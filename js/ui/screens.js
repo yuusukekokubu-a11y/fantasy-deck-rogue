@@ -112,6 +112,7 @@
     FD.S.actBanner = true;
     UI.view = 'run';
     UI.commit();
+    if (!FD.M.tutorialSeen) { FD.M.tutorialSeen = true; FD.saveMeta(); UI.modal(UI.helpHtml()); }
   };
 
   // ===== 図鑑 =====

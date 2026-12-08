@@ -333,3 +333,11 @@ h2 { font-size: 20px; text-shadow: 2px 2px 0 var(--line); }
 }
 .bars { position: relative; }
 .unit.gone { visibility: hidden; pointer-events: none; }
+.field > canvas.backdrop { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.field > .enemies, .field > .prow { position: relative; z-index: 1; }
+.enemies .unit { margin: 0 2px; }
+.incoming { font-size: 11px; font-weight: bold; color: #ff9080; text-shadow: 1px 1px 0 #000; margin-top: 2px; }
+.incoming.safe { color: #90d0ff; }
+.card.r-uncommon::after, .card.r-rare::after { content: ""; position: absolute; inset: 2px; pointer-events: none; }
+.card.r-uncommon::after { box-shadow: inset 0 0 0 1px #7ac0ff; }
+.card.r-rare::after { box-shadow: inset 0 0 0 2px #f0c040; }

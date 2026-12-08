@@ -45,6 +45,13 @@
   }
 
   UI.screens.combat = {
+    after() {
+      const cv = document.getElementById('backdrop');
+      if (!cv) return;
+      const f = cv.parentElement;
+      cv.width = Math.max(8, Math.ceil(f.clientWidth / 4)); cv.height = Math.max(8, Math.ceil(f.clientHeight / 4));
+      FD.drawBackdrop(cv, FD.S.act);
+    },
     html() {
       const S = FD.S, C = FD.C;
       const W = Math.min(430, document.getElementById('app').clientWidth || 390);
@@ -65,9 +72,14 @@
         </div>`;
       }).join('');
       const p = C.player;
+      let inc = 0;
+      FD.alive().forEach(e => { const ii = FD.intentInfo(e); if (ii && ii.dmg !== null) inc += ii.dmg * ii.hits; });
+      const net = Math.max(0, inc - p.block);
+      const incHtml = inc > 0 && C.phase === 'player' ? `<div class="incoming ${net === 0 ? 'safe' : ''}">${net === 0 ? `敵の攻撃${inc}を防げる` : `被ダメ予測 ${net}`}</div>` : '';
       const player = `<div class="unit player" id="up" data-act="tapPlayer">
         ${UI.spr(FD.CHARS[S.char].spr, null, { cls: 'body' })}
         ${unitBars(p, S.hp, S.maxHp)}
+        ${incHtml}
       </div>`;
 
       // 情報欄
@@ -103,6 +115,7 @@
       const actCls = S.act === 2 ? 'act2' : S.act === 3 ? 'act3' : '';
       return `<div class="scr combat ${actCls}">${UI.topbar()}
         <div class="field">
+          <canvas class="backdrop" id="backdrop" width="8" height="8"></canvas>
           <div class="enemies">${enemies}</div>
           <div class="prow">${player}</div>
         </div>
@@ -215,6 +228,7 @@
     const d = FD.cardDef(C.hand[i]);
     UI.busy = true; UI.sel = -1;
     FD.sfx('card');
+    UI.flyCard(document.querySelector(`.hand .card[data-i="${i}"]`), FD.needsTarget(C.hand[i]) ? document.getElementById('u' + t) : null);
     if (!FD.playCard(i, t)) { UI.busy = false; UI.render(); return; }
     const fx = C.fx.splice(0);
     UI.prepDying(fx);
@@ -226,6 +240,20 @@
     FD.saveRun();
     if (C.over) { await UI.combatEnd(); return; }
     UI.busy = false;
+  };
+
+  // 使ったカードが対象へ飛んでいく演出
+  UI.flyCard = function (cardEl, targetEl) {
+    if (!cardEl) return;
+    const r = cardEl.getBoundingClientRect();
+    const g = cardEl.cloneNode(true);
+    g.classList.remove('sel', 'drawn');
+    g.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;bottom:auto;width:${r.width}px;height:${r.height}px;margin:0;z-index:95;transition:transform .28s ease-in, opacity .28s ease-in;`;
+    document.getElementById('fxlayer').appendChild(g);
+    let dx = 0, dy = -140;
+    if (targetEl) { const t = targetEl.getBoundingClientRect(); dx = t.left + t.width / 2 - (r.left + r.width / 2); dy = t.top + t.height / 2 - (r.top + r.height / 2); }
+    requestAnimationFrame(() => { g.style.transform = `translate(${dx}px, ${dy}px) scale(.45) rotate(${dx > 0 ? 12 : -12}deg)`; g.style.opacity = '0'; });
+    setTimeout(() => g.remove(), 320);
   };
 
   UI.endTurn = async function () {

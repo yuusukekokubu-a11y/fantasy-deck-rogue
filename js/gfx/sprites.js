@@ -578,3 +578,84 @@
     (root || document).querySelectorAll('canvas[data-spr],canvas[data-icon]').forEach(FD.paintCanvas);
   };
 })();
+
+// ===== 戦闘の背景（幕ごとに手続き的に描くドット絵） =====
+(function () {
+  'use strict';
+  const bcache = {};
+  FD.drawBackdrop = function (cv, act) {
+    const w = cv.width, h = cv.height;
+    const key = act + ':' + w + 'x' + h;
+    const ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    if (bcache[key]) { ctx.drawImage(bcache[key], 0, 0); return; }
+    const off = document.createElement('canvas'); off.width = w; off.height = h;
+    const g = off.getContext('2d');
+    let seed = act * 7919 + 13;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    const px = (x, y, c, ww, hh) => { g.fillStyle = c; g.fillRect(Math.floor(x), Math.floor(y), ww || 1, hh || 1); };
+    const ground = Math.floor(h * 0.63);
+    const SKY = { 1: ['#0e0c26', '#161436', '#1e1c48', '#28265a'], 2: ['#0c0e18', '#121826', '#182032', '#1e2a40'], 3: ['#1a0408', '#2c0810', '#40101a', '#561a20'] }[act];
+    for (let i = 0; i < 4; i++) px(0, Math.floor(ground * i / 4), SKY[i], w, Math.ceil(ground / 4) + 1);
+    if (act === 1) {
+      for (let i = 0; i < 30; i++) px(rnd() * w, rnd() * ground * 0.6, rnd() < 0.3 ? '#fff8d0' : '#8a88c0');
+      // 月
+      const mx = Math.floor(w * 0.8), my = Math.floor(h * 0.1);
+      for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) if (x * x + y * y <= 25) px(mx + x, my + y, (x + 2) * (x + 2) + (y - 1) * (y - 1) < 12 ? '#fffbe0' : '#e8e0b0');
+      // 遠くの木
+      for (let x = -4; x < w + 4; x += 5 + Math.floor(rnd() * 4)) {
+        const th = 10 + Math.floor(rnd() * 12);
+        for (let k = 0; k < th; k++) { const hw = Math.floor(k / 2.2); px(x - hw, ground - th + k, '#1a2a3a', hw * 2 + 1, 1); }
+      }
+      for (let x = -6; x < w + 6; x += 8 + Math.floor(rnd() * 6)) {
+        const th = 16 + Math.floor(rnd() * 16);
+        for (let k = 0; k < th; k++) { const hw = Math.floor(k / 2); px(x - hw, ground - th + k + 3, '#12202a', hw * 2 + 1, 1); }
+        px(x, ground, '#2a1a14', 1, 3);
+      }
+      px(0, ground, '#1e3a1e', w, h - ground);
+      for (let y = ground; y < h; y += 2) for (let i = 0; i < w / 6; i++) px(rnd() * w, y + rnd() * 2, rnd() < 0.5 ? '#2a4a26' : '#162c16');
+      for (let i = 0; i < 14; i++) { const x = rnd() * w, y = ground + 2 + rnd() * (h - ground - 4); px(x, y, '#3a6a2a'); px(x + 1, y - 1, '#3a6a2a'); px(x + 2, y, '#3a6a2a'); }
+    } else if (act === 2) {
+      // 城壁のレンガ
+      for (let y = 0; y < ground; y += 4) {
+        const off2 = (y / 4) % 2 ? 4 : 0;
+        for (let x = -off2; x < w; x += 8) { px(x, y, rnd() < 0.5 ? '#1c2232' : '#20283a', 7, 3); }
+      }
+      // 窓
+      for (let i = 0; i < 3; i++) {
+        const cx = Math.floor(w * (0.2 + i * 0.3)), top = Math.floor(ground * 0.25);
+        for (let y = 0; y < 16; y++) { const ww = y < 3 ? [2, 4, 5][y] : 6; px(cx - ww / 2, top + y, '#0a0c14', ww, 1); }
+        px(cx - 3, top + 7, '#2a3a5a', 6, 1); px(cx, top + 3, '#2a3a5a', 1, 13);
+      }
+      // たいまつ
+      for (const tx of [Math.floor(w * 0.05) + 2, Math.floor(w * 0.95) - 2]) {
+        const ty = Math.floor(ground * 0.45);
+        px(tx, ty, '#5a3a20', 1, 6);
+        px(tx - 1, ty - 3, '#ff9030', 3, 3); px(tx, ty - 5, '#ffe060', 1, 3);
+        g.fillStyle = 'rgba(255,160,60,0.08)'; g.fillRect(tx - 8, ty - 10, 17, 20);
+      }
+      // 床
+      for (let y = ground; y < h; y += 4) for (let x = ((y - ground) / 4) % 2 ? 0 : 4; x < w; x += 8) { px(x, y, '#2a2a36', 4, 4); px(x + 4, y, '#22222c', 4, 4); }
+      px(0, ground, '#3a3a4a', w, 1);
+    } else {
+      // 赤い空・塔の影
+      for (let i = 0; i < 20; i++) px(rnd() * w, rnd() * ground * 0.7, '#ff6040');
+      for (let x = 0; x < w; x += 10 + Math.floor(rnd() * 10)) {
+        const th = 14 + Math.floor(rnd() * 22), tw = 3 + Math.floor(rnd() * 4);
+        px(x, ground - th, '#14040a', tw, th);
+        px(x - 1, ground - th - 2, '#14040a', tw + 2, 2);
+        px(x + Math.floor(tw / 2), ground - th - 5, '#14040a', 1, 3);
+        if (rnd() < 0.6) px(x + 1, ground - th + 4, '#ff8030');
+      }
+      // 溶岩の床
+      px(0, ground, '#2a0a0a', w, h - ground);
+      for (let y = ground + 2; y < h; y += 3) {
+        let x = rnd() * 6;
+        while (x < w) { const len = 2 + rnd() * 6; px(x, y, rnd() < 0.5 ? '#c03010' : '#ff7020', len, 1); x += len + 4 + rnd() * 10; }
+      }
+      for (let i = 0; i < 8; i++) px(rnd() * w, ground + rnd() * (h - ground), '#ffe060');
+    }
+    bcache[key] = off;
+    ctx.drawImage(off, 0, 0);
+  };
+})();

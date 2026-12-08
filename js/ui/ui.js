@@ -27,7 +27,7 @@
   UI.cardHtml = function (card, o) {
     o = o || {};
     const d = FD.cardDef(card);
-    const cls = ['card', d.color || d.type];
+    const cls = ['card', d.color || d.type, 'r-' + d.rar];
     if (card.up) cls.push('up');
     if (o.big) cls.push('big');
     if (o.sel) cls.push('sel');

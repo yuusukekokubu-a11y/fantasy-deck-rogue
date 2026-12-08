@@ -42,7 +42,7 @@
     pattern: ['spray', 'crush'] });
   e('treant', { name: '古木の番人', hp: [72, 76], spr: 'treant', elite: true, scale: 1.3,
     moves: { root: { n: '根縛り', it: 'atkdebuff', fx: [['dmg', 8], ['apply', 'weak', 2]] },
-             harden: { n: '硬化', it: 'def', fx: [['block', 14], ['self', 'metal', 2]] },
+             harden: { n: '硬化', it: 'def', fx: [['block', 12], ['self', 'metal', 1]] },
              branch: { n: '枝打ち', it: 'atk', fx: [['dmg', 13]] } },
     pattern: ['root', 'branch', 'harden'] });
   e('slimeking', { name: 'スライムキング', hp: [115, 115], spr: 'slime', pal: 'gold', crown: true, boss: true, scale: 1.8,
