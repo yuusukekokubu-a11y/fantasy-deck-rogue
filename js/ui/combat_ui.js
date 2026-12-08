@@ -171,6 +171,8 @@
   // ===== 進行 =====
   function el(tgt) { return document.getElementById(tgt === 'p' ? 'up' : 'u' + tgt); }
   function pulse(node, cls) { if (!node) return; node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); }
+  // 演出の途中でタイトルに戻った・冒険をやめた場合は中断する
+  const stale = C => UI.view !== 'run' || FD.C !== C;
   UI.prepDying = fx => { UI.dying = new Set(fx.filter(f => f.t === 'die').map(f => f.tgt)); };
 
   UI.playFx = async function (fx) {
@@ -220,6 +222,7 @@
     if (d.type === 'attack') pulse(document.getElementById('up'), 'lunge');
     await UI.playFx(fx);
     UI.dying.clear();
+    if (stale(C)) return;
     FD.saveRun();
     if (C.over) { await UI.combatEnd(); return; }
     UI.busy = false;
@@ -232,6 +235,7 @@
     const fx = C.fx.splice(0);
     UI.render();
     await UI.playFx(fx);
+    if (stale(C)) return;
     FD.saveRun();
     if (C.over) { await UI.combatEnd(); return; }
     await UI.enemyPhase();
@@ -243,12 +247,14 @@
     let guard = 0;
     while (C.phase === 'enemy' && !C.over && guard++ < 20) {
       await UI.wait(260);
+      if (stale(C)) return;
       FD.enemyStep();
       const fx = C.fx.splice(0);
       UI.prepDying(fx);
       UI.render();
       await UI.playFx(fx);
       UI.dying.clear();
+      if (stale(C)) return;
       FD.saveRun();
     }
     if (C.over) { await UI.combatEnd(); return; }
@@ -271,6 +277,7 @@
       UI.banner('力尽きた…', 'lose');
       await UI.wait(1500);
     }
+    if (stale(C)) { UI.busy = false; return; }
     FD.finishCombat();
     FD.saveRun();
     UI.sel = -1;

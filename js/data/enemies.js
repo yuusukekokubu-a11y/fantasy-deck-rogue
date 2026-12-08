@@ -45,10 +45,10 @@
              harden: { n: '硬化', it: 'def', fx: [['block', 14], ['self', 'metal', 2]] },
              branch: { n: '枝打ち', it: 'atk', fx: [['dmg', 13]] } },
     pattern: ['root', 'branch', 'harden'] });
-  e('slimeking', { name: 'スライムキング', hp: [150, 150], spr: 'slime', pal: 'gold', crown: true, boss: true, scale: 1.8,
-    moves: { rain: { n: '粘液の雨', it: 'atkdebuff', fx: [['dmg', 6, 2], ['add', 'slime', 2]] },
-             prepare: { n: '分裂の構え', it: 'buff', fx: [['block', 12], ['self', 'str', 2]] },
-             crush: { n: '大圧殺', it: 'atk', fx: [['dmg', 26]] } },
+  e('slimeking', { name: 'スライムキング', hp: [115, 115], spr: 'slime', pal: 'gold', crown: true, boss: true, scale: 1.8,
+    moves: { rain: { n: '粘液の雨', it: 'atkdebuff', fx: [['dmg', 5, 2], ['add', 'slime', 2]] },
+             prepare: { n: '分裂の構え', it: 'buff', fx: [['block', 10], ['self', 'str', 1]] },
+             crush: { n: '大圧殺', it: 'atk', fx: [['dmg', 21]] } },
     pattern: ['rain', 'prepare', 'crush'] });
 
   // ===== 第2幕 =====
@@ -72,8 +72,8 @@
     moves: { dive: { n: '急降下', it: 'atk', fx: [['dmg', 5, 2]] },
              flap: { n: '羽ばたき', it: 'atkdebuff', fx: [['dmg', 3], ['add', 'dazed', 2]] } },
     weights: { dive: 2, flap: 1 } });
-  e('minotaur', { name: 'ミノタウロス', hp: [108, 112], spr: 'orc', pal: 'minotaur', horns: true, elite: true, scale: 1.4,
-    moves: { axe: { n: '大斧', it: 'atk', fx: [['dmg', 18]] },
+  e('minotaur', { name: 'ミノタウロス', hp: [94, 98], spr: 'orc', pal: 'minotaur', horns: true, elite: true, scale: 1.4,
+    moves: { axe: { n: '大斧', it: 'atk', fx: [['dmg', 16]] },
              charge: { n: '突進', it: 'atkdebuff', fx: [['dmg', 10], ['apply', 'vuln', 2]] },
              rage: { n: '怒り', it: 'buff', fx: [['self', 'str', 3], ['block', 10]] } },
     pattern: ['charge', 'axe', 'rage', 'axe'] });
@@ -82,11 +82,11 @@
              swarm: { n: '蝙蝠の群れ', it: 'atk', fx: [['dmg', 4, 4]] },
              mist: { n: '霧化', it: 'defdebuff', fx: [['block', 14], ['apply', 'weak', 2]] } },
     pattern: ['mist', 'drain', 'swarm', 'drain'] });
-  e('lich', { name: '骸の王リッチ', hp: [230, 230], spr: 'skeleton', pal: 'lich', crown: true, boss: true, scale: 1.8,
-    moves: { ray: { n: '死の光線', it: 'atk', fx: [['dmg', 22]] },
+  e('lich', { name: '骸の王リッチ', hp: [170, 170], spr: 'skeleton', pal: 'lich', crown: true, boss: true, scale: 1.8,
+    moves: { ray: { n: '死の光線', it: 'atk', fx: [['dmg', 18]] },
              hex: { n: '呪詛', it: 'debuff', fx: [['apply', 'weak', 2], ['add', 'wound', 2]] },
-             shield: { n: '魂の盾', it: 'buff', fx: [['block', 20], ['self', 'str', 2]] },
-             barrage: { n: '骨の雨', it: 'atk', fx: [['dmg', 6, 4]] } },
+             shield: { n: '魂の盾', it: 'defbuff', fx: [['block', 16], ['self', 'str', 1]] },
+             barrage: { n: '骨の雨', it: 'atk', fx: [['dmg', 5, 4]] } },
     pattern: ['hex', 'ray', 'shield', 'barrage'] });
 
   // ===== 第3幕 =====
@@ -112,25 +112,25 @@
              frenzy: { n: '狂乱', it: 'buff', fx: [['self', 'str', 3]] },
              claw: { n: '引っ掻き', it: 'atk', fx: [['dmg', 5, 2]] } },
     weights: { fire: 2, frenzy: 1, claw: 2 } });
-  e('hydra', { name: '三頭竜ヒドラ', hp: [165, 170], spr: 'snake', pal: 'hydra', heads: true, elite: true, scale: 1.5,
-    moves: { triple: { n: '三連噛みつき', it: 'atk', fx: [['dmg', 7, 3]] },
-             regrow: { n: '再生', it: 'buff', fx: [['self', 'regen', 8], ['self', 'str', 2]] },
-             venom: { n: '毒の息', it: 'atkdebuff', fx: [['dmg', 10], ['apply', 'poison', 5]] } },
+  e('hydra', { name: '三頭竜ヒドラ', hp: [140, 145], spr: 'snake', pal: 'hydra', heads: true, elite: true, scale: 1.5,
+    moves: { triple: { n: '三連噛みつき', it: 'atk', fx: [['dmg', 6, 3]] },
+             regrow: { n: '再生', it: 'buff', fx: [['self', 'regen', 6], ['self', 'str', 1]] },
+             venom: { n: '毒の息', it: 'atkdebuff', fx: [['dmg', 8], ['apply', 'poison', 4]] } },
     pattern: ['venom', 'triple', 'regrow', 'triple'] });
-  e('irongiant', { name: '鉄巨人', hp: [155, 160], spr: 'golem', pal: 'iron', elite: true, scale: 1.5,
+  e('irongiant', { name: '鉄巨人', hp: [140, 145], spr: 'golem', pal: 'iron', elite: true, scale: 1.5,
     moves: { fist: { n: '鉄拳', it: 'atk', fx: [['dmg', 26]] },
              armor: { n: '装甲', it: 'def', fx: [['block', 15], ['self', 'metal', 5]] },
              stomp: { n: '踏みつけ', it: 'atkdebuff', fx: [['dmg', 10], ['apply', 'weak', 2]] } },
     pattern: ['armor', 'stomp', 'fist'] });
-  e('demonlord', { name: '魔王', hp: [320, 320], spr: 'demon', pal: 'lord', crown: true, boss: true, scale: 1.9,
+  e('demonlord', { name: '魔王', hp: [220, 220], spr: 'demon', pal: 'lord', crown: true, boss: true, scale: 1.9,
     init: { phase2: 1, artifact: 2 },
-    moves: { hellfire: { n: '魔炎', it: 'atkdebuff', fx: [['dmg', 9, 2], ['apply', 'burn', 4]] },
-             wave: { n: '闇の波動', it: 'atkdebuff', fx: [['dmg', 16], ['apply', 'vuln', 2]] },
-             dominion: { n: '支配', it: 'buff', fx: [['block', 20], ['self', 'str', 3]] },
-             doom: { n: '終焉の一撃', it: 'atk', fx: [['dmg', 36]] },
-             chaos: { n: '混沌', it: 'atkdebuff', fx: [['dmg', 7, 4], ['add', 'dazed', 2]] } },
+    moves: { hellfire: { n: '魔炎', it: 'atkdebuff', fx: [['dmg', 7, 2], ['apply', 'burn', 3]] },
+             wave: { n: '闇の波動', it: 'atkdebuff', fx: [['dmg', 13], ['apply', 'vuln', 1]] },
+             dominion: { n: '支配', it: 'defbuff', fx: [['block', 15], ['self', 'str', 2]] },
+             doom: { n: '終焉の一撃', it: 'atk', fx: [['dmg', 25]] },
+             chaos: { n: '混沌', it: 'atkdebuff', fx: [['dmg', 5, 4], ['add', 'dazed', 2]] } },
     pattern: ['hellfire', 'wave', 'dominion'],
-    phase2: { msg: '魔王が真の姿を現した！', st: { str: 4 }, pattern: ['chaos', 'doom', 'wave', 'dominion'] } });
+    phase2: { msg: '魔王が真の姿を現した！', st: { str: 3 }, pattern: ['chaos', 'doom', 'wave', 'dominion'] } });
 
   // ===== 遭遇テーブル =====
   FD.ENCOUNTERS = {

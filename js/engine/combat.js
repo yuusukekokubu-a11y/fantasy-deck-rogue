@@ -199,7 +199,8 @@
     C.turn++;
     C.phase = 'player';
     C.attacksThisTurn = 0; C.cardsThisTurn = 0;
-    if (!p.st.barricade) { if (C.turn > 1 || true) p.block = C.turn === 1 ? p.block : 0; }
+    // ブロックは毎ターン消える（1ターン目はレリックで得たぶんを残す・不屈なら残る）
+    if (!p.st.barricade && C.turn > 1) p.block = 0;
     // 毒・火傷
     tickDots(p);
     if (C.over) return;
