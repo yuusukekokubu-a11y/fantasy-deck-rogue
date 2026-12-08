@@ -24,6 +24,7 @@
       return r.tier !== 'starter' && r.tier !== 'boss' && r.lock <= FD.M.rank;
     }));
     S.map = genMap();
+    S.boss = FD.pick(FD.ENCOUNTERS[1].boss);
     return S;
   };
 
@@ -78,6 +79,7 @@
     return { rows };
   }
 
+  FD.bossEnc = () => FD.S.boss || FD.ENCOUNTERS[FD.S.act].boss[0];
   FD.nodeAt = (r, c) => FD.S.map.rows[r] && FD.S.map.rows[r].find(n => n.c === c);
   FD.availableNodes = function () {
     const S = FD.S;
@@ -115,7 +117,7 @@
         FD.startCombat(enc, 'elite');
         break;
       }
-      case 'boss': FD.startCombat(FD.ENCOUNTERS[S.act].boss[0], 'boss'); break;
+      case 'boss': FD.startCombat(FD.bossEnc(), 'boss'); break;
       case 'rest': S.screen = 'rest'; S.restDone = false; break;
       case 'shop': genShop(); S.screen = 'shop'; break;
       case 'treasure': {
@@ -218,6 +220,7 @@
     S.hp = S.maxHp;
     S.pos = null; S.visited = []; S.actFights = 0; S.lastEnc = null; S.lastElite = null;
     S.map = genMap();
+    S.boss = FD.pick(FD.ENCOUNTERS[S.act].boss);
     S.screen = 'map';
     S.actBanner = true;
   }

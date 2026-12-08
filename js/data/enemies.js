@@ -122,7 +122,7 @@
              armor: { n: '装甲', it: 'def', fx: [['block', 15], ['self', 'metal', 5]] },
              stomp: { n: '踏みつけ', it: 'atkdebuff', fx: [['dmg', 10], ['apply', 'weak', 2]] } },
     pattern: ['armor', 'stomp', 'fist'] });
-  e('demonlord', { name: '魔王', hp: [220, 220], spr: 'demon', pal: 'lord', crown: true, boss: true, scale: 1.9,
+  e('demonlord', { name: '魔王', hp: [200, 200], spr: 'demon', pal: 'lord', crown: true, boss: true, scale: 1.9,
     init: { phase2: 1, artifact: 2 },
     moves: { hellfire: { n: '魔炎', it: 'atkdebuff', fx: [['dmg', 7, 2], ['apply', 'burn', 3]] },
              wave: { n: '闇の波動', it: 'atkdebuff', fx: [['dmg', 13], ['apply', 'vuln', 1]] },
@@ -132,19 +132,42 @@
     pattern: ['hellfire', 'wave', 'dominion'],
     phase2: { msg: '魔王が真の姿を現した！', st: { str: 3 }, pattern: ['chaos', 'doom', 'wave', 'dominion'] } });
 
+
+  // ===== 追加の敵・ボス =====
+  e('wyrmling', { name: '古竜の幼体', hp: [112, 112], spr: 'dragon', crown: false, boss: true, scale: 1.8,
+    moves: { breath: { n: '炎の息', it: 'atkdebuff', fx: [['dmg', 8], ['apply', 'burn', 4]] },
+             claw: { n: '竜爪', it: 'atk', fx: [['dmg', 6, 2]] },
+             roar: { n: '咆哮', it: 'defbuff', fx: [['block', 10], ['self', 'str', 2]] },
+             dive: { n: '急降下', it: 'atk', fx: [['dmg', 19]] } },
+    pattern: ['breath', 'claw', 'roar', 'dive'] });
+  e('golemking', { name: '岩窟王ゴーレム', hp: [175, 175], spr: 'golem', pal: 'king', crown: true, boss: true, scale: 1.8,
+    moves: { fortify: { n: '岩の鎧', it: 'def', fx: [['block', 18], ['self', 'metal', 2]] },
+             smash: { n: '大地砕き', it: 'atk', fx: [['dmg', 22]] },
+             quake: { n: '地震', it: 'atkdebuff', fx: [['dmg', 9], ['apply', 'weak', 2], ['add', 'dazed', 1]] } },
+    pattern: ['fortify', 'smash', 'quake', 'smash'] });
+  e('wraith', { name: '怨霊', hp: [34, 38], spr: 'ghost', pal: 'wraith',
+    moves: { touch: { n: '冷たい手', it: 'atk', fx: [['drain', 9]] },
+             wail: { n: '嘆きの声', it: 'debuff', fx: [['apply', 'vuln', 2], ['apply', 'weak', 1]] } },
+    weights: { touch: 2, wail: 1 } });
+  e('knightghost', { name: '戦士の霊', hp: [78, 82], spr: 'knight', pal: 'ghost', elite: true, scale: 1.3,
+    moves: { slash: { n: '霊剣', it: 'atk', fx: [['dmg', 12]] },
+             guard: { n: '霊盾', it: 'defbuff', fx: [['block', 12], ['self', 'str', 2]] },
+             flurry: { n: '連撃', it: 'atk', fx: [['dmg', 5, 3]] } },
+    pattern: ['slash', 'guard', 'flurry'] });
+
   // ===== 遭遇テーブル =====
   FD.ENCOUNTERS = {
     1: {
       weak: [['slime'], ['goblin', 'goblin'], ['bat', 'bat', 'bat'], ['wolf']],
       strong: [['slime', 'goblin'], ['shroom', 'bat'], ['wolf', 'wolf'], ['bandit', 'goblin'], ['shroom', 'slime'], ['slime', 'slime'], ['bandit', 'bat']],
       elite: [['orc'], ['gslime'], ['treant']],
-      boss: [['slimeking']],
+      boss: [['slimeking'], ['wyrmling']],
     },
     2: {
       weak: [['skeleton'], ['cultist'], ['harpy', 'harpy']],
-      strong: [['skeleton', 'skeleton'], ['golem'], ['snake', 'harpy'], ['cultist', 'skeleton'], ['snake'], ['golem', 'harpy']],
+      strong: [['skeleton', 'skeleton'], ['golem'], ['snake', 'harpy'], ['cultist', 'skeleton'], ['snake'], ['golem', 'harpy'], ['wraith', 'skeleton'], ['wraith', 'wraith']],
       elite: [['minotaur'], ['vampire']],
-      boss: [['lich']],
+      boss: [['lich'], ['golemking']],
     },
     3: {
       weak: [['gargoyle'], ['imp', 'imp'], ['eye']],

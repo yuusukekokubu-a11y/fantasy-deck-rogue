@@ -120,6 +120,31 @@
       { label: '断る', sub: '', run: () => '商人は霧の中へ消えた。' },
     ] });
 
+  ev('library', { title: '古い図書館', spr: 'shrine',
+    text: '崩れかけた書庫に、魔力を帯びた本が一冊だけ残っている。',
+    choices: () => [
+      { label: '読みふける', sub: '強化済みのカードを1枚得る。HPを5失う', ok: () => S().hp > 5, run: () => {
+        lose(5); const id = FD.pick(FD.cardPool(FD.R() < 0.3 ? 'rare' : 'uncommon')); FD.addCardToDeck(id, 1);
+        return `夜通し読みふけり、「${FD.CARDS[id].name}+」を習得した。`;
+      } },
+      { label: '持ち帰って売る', sub: '金貨+45', run: () => { S().gold += 45; return '古書商に金貨45で売れた。'; } },
+    ] });
+  ev('mine', { title: '廃坑', spr: 'anvil', acts: [1, 2],
+    text: '壁に金色の鉱脈が光っている。掘り出すには骨が折れそうだ。',
+    choices: () => [
+      { label: '掘る', sub: 'HPを7失い、金貨+75', ok: () => S().hp > 7, run: () => { lose(7); S().gold += 75; return '汗だくになって金を掘り出した。（金貨+75）'; } },
+      { label: '立ち去る', sub: '', run: () => '先を急ごう。' },
+    ] });
+  ev('trainer', { title: '老剣士の稽古', spr: 'knight', acts: [1, 2, 3],
+    text: '「若いの、少し稽古をつけてやろう」白髭の老剣士が木剣を差し出す。',
+    choices: () => [
+      { label: '稽古を受ける', sub: 'カード1枚を強化。HPを4失う', ok: () => S().hp > 4 && S().deck.some(FD.canUpgrade), run: () => { lose(4); return { select: 'upgrade', text: '「筋がいいな」老剣士は満足げに頷いた。' }; } },
+      { label: '技を見せてもらう', sub: 'デッキの初期カードを1枚削除', ok: () => S().deck.some(c => FD.CARDS[c.id].rar === 'starter'), run: () => {
+        const c = FD.pick(S().deck.filter(x => FD.CARDS[x.id].rar === 'starter')); S().deck = S().deck.filter(x => x !== c);
+        return `無駄のない動きに目を奪われた。「${FD.cardName(c)}」はもう必要ない。`;
+      } },
+    ] });
+
   FD.startEvent = function () {
     const s = S();
     let pool = Object.keys(EV).filter(id => EV[id].acts.includes(s.act) && !s.seenEvents.includes(id));
@@ -142,7 +167,7 @@
     if (res.select) { e.text = res.text; s.select = { kind: res.select, from: 'event' }; e.stage = 'selecting'; return; }
     if (res.combat) {
       s.eliteEvent = true; s.event = null;
-      FD.startCombat(FD.pick(FD.ENCOUNTERS[s.act].elite), 'elite');
+      FD.startCombat(['knightghost'], 'elite');
     }
   };
 })();

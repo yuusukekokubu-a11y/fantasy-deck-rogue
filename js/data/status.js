@@ -22,6 +22,7 @@
     wisdom:   { n: '叡智', c: '#8ab4ff', icon: 'book', d: x => `ターン開始時、${x}枚多く引く` },
     afterImage:{ n: '残像', c: '#b0b8ff', icon: 'wind', d: x => `カードを使うたびブロック+${x}` },
     accuracy: { n: '影の刃舞', c: '#d0d8ff', icon: 'dagger', d: x => `投げナイフのダメージ+${x}` },
+    envenom:  { n: '猛毒の心得', c: '#6ed14a', icon: 'poisondagger', d: x => `アタックでHPにダメージを与えるたび毒${x}` },
     enrage:   { n: '激昂', c: '#ff5050', icon: 'fist', d: x => `プレイヤーがスキルを使うたび筋力+${x}` },
     phase2:   { n: '真の姿', c: '#a020c0', icon: 'skull', d: () => `HPが半分を切ると覚醒する` },
   };

@@ -191,7 +191,7 @@
         nodes += `<button class="${cls.join(' ')}" style="left:${p.x}px;top:${p.y}px" ${isAvail(n) ? `data-act="enter" data-r="${n.r}" data-c="${n.c}"` : `data-act="nodeInfo" data-t="${n.t}" data-free="1"`}>${UI.icon(ic, 30, tint)}</button>`;
       }
       const bp = pos({ r: 'boss' });
-      const boss = FD.ENEMIES[FD.ENCOUNTERS[S.act].boss[0][0]];
+      const boss = FD.ENEMIES[FD.bossEnc()[0]];
       const bossAvail = avail.some(a => a.r === 'boss');
       nodes += `<button class="node boss ${bossAvail ? 'avail' : ''}" style="left:${bp.x}px;top:${bp.y}px" ${bossAvail ? 'data-act="enter" data-r="boss" data-c="0"' : 'data-act="nodeInfo" data-t="boss" data-free="1"'}>${UI.spr(boss.spr, 72, { pal: boss.pal, crown: boss.crown })}</button>`;
       const legend = Object.keys(NODE_JP).filter(k => k !== 'boss').map(k => `<span>${UI.icon(NODE_ICON[k][0], 16, NODE_ICON[k][1])}${NODE_JP[k]}</span>`).join('');

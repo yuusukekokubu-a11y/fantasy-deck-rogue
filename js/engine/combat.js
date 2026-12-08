@@ -55,6 +55,7 @@
     } else {
       FD.S.stats.dmg += dmg;
     }
+    if (isAttack && src && src.isPlayer && src.st.envenom && dmg > 0 && !t.dead) FD.applySt(t, 'poison', src.st.envenom);
     if (isAttack && src && t.st.thorns && !src.dead) FD.dealDamage(null, src, t.st.thorns, false);
     if (hpOf(t) <= 0) onDeath(t);
     else if (!t.isPlayer && t.st.phase2 && t.hp <= t.maxHp / 2) phase2(t);
@@ -330,6 +331,8 @@
       case 'catalyst': if (target && target.st.poison) FD.addSt(target, 'poison', target.st.poison); break;
       case 'inferno': FD.alive().forEach(e => { if (e.st.burn) FD.addSt(e, 'burn', e.st.burn); }); break;
       case 'finisher': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, n * C.attacksThisTurn), true); break;
+      case 'execute': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, target.st.vuln ? n * 2 : n), true); break;
+      case 'doubleBlock': if (p.block > 0) gainBlock(p, p.block, false); break;
       case 'slayer': if (target) {
         const big = FD.ENEMIES[target.id].elite || FD.ENEMIES[target.id].boss;
         FD.dealDamage(p, target, FD.calcAttack(p, target, big ? n * 2 : n), true);

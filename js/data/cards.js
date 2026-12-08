@@ -34,6 +34,9 @@
   c('k_imperv', '不動の盾', 'knight', S, 'rare', 2, N, [['block', 30]], { fx: [['block', 40]] }, { art: 'armor', exhaust: true, lock: 4 });
   c('k_reckless', '捨て身の一撃', 'knight', A, 'rare', 1, E, [['dmg', 15], ['loseHp', 3]], { fx: [['dmg', 20], ['loseHp', 3]] }, { art: 'hammer', lock: 5 });
 
+  c('k_execute', '処刑', 'knight', A, 'uncommon', 2, E, [['special', 'execute', 10]], { fx: [['special', 'execute', 14]] }, { art: 'swordbig', lock: 3 });
+  c('k_entrench', '鉄壁の構え', 'knight', S, 'uncommon', 2, N, [['special', 'doubleBlock']], { cost: 1 }, { art: 'castle', lock: 4 });
+
   // ===== 魔導士 =====
   c('m_bolt', '魔弾', 'mage', A, 'starter', 1, E, [['dmg', 6]], { fx: [['dmg', 9]] }, { art: 'orb' });
   c('m_ward', '結界', 'mage', S, 'starter', 1, N, [['block', 5]], { fx: [['block', 8]] }, { art: 'ward' });
@@ -57,6 +60,9 @@
   c('m_inferno', '業火', 'mage', S, 'rare', 1, ALL, [['special', 'inferno']], { cost: 0 }, { art: 'boom', exhaust: true });
   c('m_sand', '時の砂', 'mage', S, 'rare', 0, N, [['energy', 2], ['draw', 2]], { fx: [['energy', 3], ['draw', 2]] }, { art: 'hourglass', exhaust: true, lock: 5 });
 
+  c('m_blizzard', '吹雪', 'mage', A, 'common', 2, ALL, [['dmg', 7], ['apply', 'weak', 1]], { fx: [['dmg', 10], ['apply', 'weak', 1]] }, { art: 'ice', lock: 2 });
+  c('m_pyre', '火葬', 'mage', A, 'uncommon', 1, E, [['dmg', 8], ['apply', 'burn', 8]], { fx: [['dmg', 10], ['apply', 'burn', 11]] }, { art: 'fire', exhaust: true, lock: 4 });
+
   // ===== 盗賊 =====
   c('r_stab', '短剣', 'rogue', A, 'starter', 1, E, [['dmg', 6]], { fx: [['dmg', 9]] }, { art: 'dagger' });
   c('r_dodge', '回避', 'rogue', S, 'starter', 1, N, [['block', 5]], { fx: [['block', 8]] }, { art: 'wind' });
@@ -78,6 +84,9 @@
   c('r_accuracy', '影の刃舞', 'rogue', P, 'rare', 1, N, [['self', 'accuracy', 3]], { fx: [['self', 'accuracy', 5]] }, { art: 'daggers', lock: 3 });
   c('r_plague', '疫病', 'rogue', S, 'rare', 2, ALL, [['apply', 'poison', 7], ['apply', 'weak', 1]], { fx: [['apply', 'poison', 9], ['apply', 'weak', 1]] }, { art: 'skull' });
   c('r_smoke', '煙幕', 'rogue', S, 'rare', 1, N, [['block', 10], ['draw', 2]], { fx: [['block', 13], ['draw', 2]] }, { art: 'cloud', lock: 5 });
+
+  c('r_flurry', '乱れ投げ', 'rogue', S, 'common', 0, N, [['add', 'shiv', 2]], { fx: [['add', 'shiv', 3]] }, { art: 'daggers', exhaust: true, lock: 2 });
+  c('r_envenom', '猛毒の心得', 'rogue', P, 'rare', 2, N, [['self', 'envenom', 1]], { cost: 1 }, { art: 'poisondagger', lock: 4 });
 
   // ===== 共通（解放で出現） =====
   c('n_firstaid', '応急処置', 'neutral', S, 'common', 1, N, [['heal', 6]], { fx: [['heal', 9]] }, { art: 'heart', exhaust: true, lock: 1 });
@@ -154,6 +163,8 @@
           else if (a === 'inferno') parts.push('敵全体の火傷を2倍にする。');
           else if (a === 'finisher') parts.push(`このターン使ったアタック1枚につき${b}ダメージ。`);
           else if (a === 'slayer') parts.push(`${b}ダメージ。エリート・ボスには2倍。`);
+          else if (a === 'execute') parts.push(`${b}ダメージ。対象が脆弱なら2倍。`);
+          else if (a === 'doubleBlock') parts.push('現在のブロックを2倍にする。');
           break;
       }
     }
