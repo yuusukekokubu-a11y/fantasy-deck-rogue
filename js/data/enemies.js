@@ -126,7 +126,7 @@
     init: { phase2: 1, artifact: 2 },
     moves: { hellfire: { n: '魔炎', it: 'atkdebuff', fx: [['dmg', 7, 2], ['apply', 'burn', 3]] },
              wave: { n: '闇の波動', it: 'atkdebuff', fx: [['dmg', 13], ['apply', 'vuln', 1]] },
-             dominion: { n: '支配', it: 'defbuff', fx: [['block', 15], ['self', 'str', 2]] },
+             dominion: { n: '支配', it: 'defbuff', fx: [['block', 12], ['self', 'str', 1]] },
              doom: { n: '終焉の一撃', it: 'atk', fx: [['dmg', 25]] },
              chaos: { n: '混沌', it: 'atkdebuff', fx: [['dmg', 5, 4], ['add', 'dazed', 2]] } },
     pattern: ['hellfire', 'wave', 'dominion'],

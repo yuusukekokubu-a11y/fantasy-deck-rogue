@@ -26,6 +26,7 @@
       if (e.st.weak) eh -= 1.5 * Math.min(2, e.st.weak);
       v -= Math.max(0, eh) * 1.0 + 10;
       v -= (e.st.str || 0) * 3;
+      if (e.st.phase2) v -= 40; // 覚醒前は「まだ覚醒が残っている」ぶん不利とみなす（覚醒を恐れて攻撃をやめないように）
     }
     if (p.st.poison) incoming += p.st.poison;
     const unblocked = Math.max(0, incoming - p.block);

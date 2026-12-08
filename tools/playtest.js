@@ -32,6 +32,15 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   await tap('[data-act="startRun"]');
   await page.waitForTimeout(300);
   await shot('03_map');
+  // FINAL=1: 最終ボスの直前から始めて、クリア→タイトルの流れを確認する
+  if (process.env.FINAL) {
+    await page.evaluate(() => {
+      const S = FD.S; S.act = 3; S.boss = ['demonlord']; S.maxHp = S.hp = 400;
+      const n = S.map.rows[6][0]; S.pos = { r: 6, c: n.c }; S.visited.push('6,' + n.c);
+      for (let i = 0; i < 4; i++) FD.addCardToDeck('k_heavy', 1);
+      FD.saveRun(); FD.UI.render();
+    });
+  }
 
   const seen = {};
   let steps = 0, reloaded = 0;

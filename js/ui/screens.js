@@ -76,7 +76,7 @@
         const c = FD.CHARS[id], ok = M.chars[id];
         const relic = FD.RELICS[FD.STARTER_RELIC[id]];
         return `<div class="panel charcard ${ok ? '' : 'locked'} ${UI.charSel === id ? 'sel' : ''}" data-act="pickChar" data-id="${id}">
-          ${UI.spr(c.spr, 72, ok ? {} : { pal: 'stone' })}
+          ${UI.spr(c.spr, 72, ok ? {} : { style: 'filter:brightness(0) opacity(.7)' })}
           <div><div class="nm" style="color:${ok ? c.col : '#888'}">${ok ? c.name : '？？？'} <span class="dim" style="font-size:12px">HP ${ok ? c.hp : '??'}</span></div>
           <div class="ds">${ok ? esc(c.desc) : '解放条件：' + esc(c.unlockText)}</div>
           ${ok ? `<div class="ds">初期レリック：${esc(relic.name)}</div>` : ''}
