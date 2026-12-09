@@ -23,7 +23,8 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   await page.evaluate((ch) => { FD.M.chars[ch] = true; FD.UI.charSel = ch; FD.M.settings.speed = 2; FD.M.settings.sound = false; FD.M.tutorialSeen = true; }, CHAR);
   const shot = async name => page.screenshot({ path: path.join(OUT, `${W}x${H}_${name}.png`) });
   await shot('01_title');
-  const tap = async sel => { await page.locator(sel).first().click(); await page.waitForTimeout(60); };
+  // 手札は重なっているので、人と同じく見えている左端をタップする
+  const tap = async sel => { const o = sel.startsWith('.hand .card') ? { position: { x: 12, y: 40 } } : {}; await page.locator(sel).first().click(o); await page.waitForTimeout(60); };
   await tap('[data-act="newGame"]');
   await page.waitForSelector('.charcard');
   await shot('02_chars');

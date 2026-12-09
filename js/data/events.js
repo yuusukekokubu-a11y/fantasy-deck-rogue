@@ -135,6 +135,46 @@
       { label: '掘る', sub: 'HPを7失い、金貨+75', ok: () => S().hp > 7, run: () => { lose(7); S().gold += 75; return '汗だくになって金を掘り出した。（金貨+75）'; } },
       { label: '立ち去る', sub: '', run: () => '先を急ごう。' },
     ] });
+  ev('alchemist', { title: '流れの錬金術師', spr: 'merchant',
+    text: '「新しい薬の試飲を手伝ってくれないか？ 礼ははずむよ」大釜から怪しい湯気が立ちのぼる。',
+    choices: () => [
+      { label: '試飲する', sub: 'HPを6失い、ポーションを2つ得る', ok: () => S().hp > 6, run: () => {
+        lose(6); const got = [FD.randPotion(), FD.randPotion()].filter(id => FD.gainPotion(id));
+        return got.length ? `少しめまいがしたが、${got.map(id => FD.POTIONS[id].name).join('と')}をもらった。` : '礼の薬をもらったが、持ちきれなかった…。';
+      } },
+      { label: '薬を買う（金貨40）', sub: 'ポーションを1つ得る', ok: () => S().gold >= 40 && (S().potions || []).length < FD.potionSlots(), run: () => {
+        S().gold -= 40; const id = FD.randPotion(); FD.gainPotion(id); return `${FD.POTIONS[id].name}を手に入れた。`;
+      } },
+      { label: '立ち去る', sub: '', run: () => '「またどこかで」' },
+    ] });
+  ev('waterfall', { title: '瞑想の滝', spr: 'fountain',
+    text: '轟々と落ちる滝の前に、平らな岩がある。ここで心を研ぎ澄ませば…。',
+    choices: () => [
+      { label: '滝に打たれる', sub: '次の戦闘、奥義ゲージ満タンで始まる', run: () => { S().nextGaugeFull = true; return '心が澄みわたり、力が満ちていくのを感じる。'; } },
+      { label: '休む', sub: 'HPを10回復', run: () => { heal(10); return '水音を聞きながら体を休めた。（HP+10）'; } },
+    ] });
+  ev('fairy', { title: '妖精の輪', spr: 'fountain', acts: [1, 2],
+    text: 'キノコが輪になって生えている。中に入ると、小さな光がくるくると踊りだした。',
+    choices: () => {
+      const curse = S().deck.find(c => FD.CARDS[c.id].cls === 'curse');
+      return [
+        curse ? { label: '呪いを祓ってもらう', sub: `「${FD.cardName(curse)}」を取り除く`, run: () => { S().deck = S().deck.filter(x => x !== curse); return '光に包まれ、呪いが消えていった。'; } }
+          : { label: '一緒に踊る', sub: '最大HP+5', run: () => { S().maxHp += 5; S().hp += 5; return '楽しいひとときだった。（最大HP+5）'; } },
+        { label: '願いをかける', sub: 'ランダムなカード1枚を強化', ok: () => S().deck.some(FD.canUpgrade), run: () => {
+          const c = FD.pick(S().deck.filter(FD.canUpgrade)); c.up = 1; return `「${FD.cardName(c)}」が輝きだした！`;
+        } },
+      ];
+    } });
+  ev('pilgrim', { title: '傷ついた巡礼者', spr: 'shrine', acts: [2, 3],
+    text: '道端に倒れた巡礼者がうめいている。「どうか…水を…」',
+    choices: () => [
+      { label: '介抱する', sub: '回復薬があれば1つ渡す。お礼にレリック', ok: () => (S().potions || []).includes('heal'), run: () => {
+        S().potions.splice(S().potions.indexOf('heal'), 1); const id = FD.takeRelic(); FD.gainRelic(id);
+        return `巡礼者は元気を取り戻し、お礼に${id ? FD.RELICS[id].name : '祈り'}を授けてくれた。`;
+      } },
+      { label: '祈りを捧げる', sub: 'HPを8回復', run: () => { heal(8); return '共に祈ると、不思議と体が軽くなった。'; } },
+      { label: '立ち去る', sub: '', run: () => '先を急いだ。' },
+    ] });
   ev('trainer', { title: '老剣士の稽古', spr: 'knight', acts: [1, 2, 3],
     text: '「若いの、少し稽古をつけてやろう」白髭の老剣士が木剣を差し出す。',
     choices: () => [

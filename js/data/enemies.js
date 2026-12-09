@@ -51,6 +51,11 @@
              crush: { n: '大圧殺', it: 'atk', fx: [['dmg', 21]] } },
     pattern: ['rain', 'prepare', 'crush'] });
 
+  e('spider', { name: '大蜘蛛', hp: [18, 22], spr: 'spider',
+    moves: { web: { n: '蜘蛛の糸', it: 'atkdebuff', fx: [['dmg', 4], ['apply', 'weak', 1]] },
+             bite: { n: '毒牙', it: 'atkdebuff', fx: [['dmg', 6], ['apply', 'poison', 2]] } },
+    weights: { web: 1, bite: 2 } });
+
   // ===== 第2幕 =====
   e('skeleton', { name: 'スケルトン', hp: [32, 36], spr: 'skeleton',
     moves: { sword: { n: '骨の剣', it: 'atk', fx: [['dmg', 11]] },
@@ -72,6 +77,15 @@
     moves: { dive: { n: '急降下', it: 'atk', fx: [['dmg', 5, 2]] },
              flap: { n: '羽ばたき', it: 'atkdebuff', fx: [['dmg', 3], ['add', 'dazed', 2]] } },
     weights: { dive: 2, flap: 1 } });
+  e('witch', { name: '沈黙の魔女', hp: [38, 42], spr: 'mage', pal: 'witch',
+    moves: { silence: { n: '沈黙の呪い', it: 'debuff', fx: [['gaugeDrain', 6], ['apply', 'weak', 1]] },
+             hex: { n: '呪弾', it: 'atk', fx: [['dmg', 10]] } },
+    pattern: ['silence', 'hex', 'hex'] });
+  e('mimic', { name: 'ミミック', hp: [46, 50], spr: 'mimic',
+    moves: { wait: { n: '擬態', it: 'def', fx: [['block', 12]] },
+             chomp: { n: '丸呑み', it: 'atk', fx: [['dmg', 19]] },
+             lick: { n: '舐め回し', it: 'atkdebuff', fx: [['dmg', 6], ['apply', 'vuln', 2]] } },
+    pattern: ['wait', 'lick', 'chomp'] });
   e('minotaur', { name: 'ミノタウロス', hp: [94, 98], spr: 'orc', pal: 'minotaur', horns: true, elite: true, scale: 1.4,
     moves: { axe: { n: '大斧', it: 'atk', fx: [['dmg', 16]] },
              charge: { n: '突進', it: 'atkdebuff', fx: [['dmg', 10], ['apply', 'vuln', 2]] },
@@ -102,6 +116,10 @@
     moves: { gaze: { n: '凝視', it: 'debuff', fx: [['apply', 'vuln', 2], ['apply', 'weak', 2]] },
              beam: { n: '光線', it: 'atk', fx: [['dmg', 18]] } },
     pattern: ['gaze', 'beam', 'beam'] });
+  e('salamander', { name: 'サラマンダー', hp: [52, 58], spr: 'snake', pal: 'salamander',
+    moves: { breath: { n: '火炎の息', it: 'atkdebuff', fx: [['apply', 'burn', 4], ['dmg', 7]] },
+             claws: { n: '連続爪', it: 'atk', fx: [['dmg', 5, 3]] } },
+    pattern: ['breath', 'claws'] });
   e('wyvern', { name: 'ワイバーン', hp: [58, 62], spr: 'dragon', pal: 'wyvern', scale: 1.1,
     moves: { tail: { n: '毒の尾', it: 'atkdebuff', fx: [['dmg', 9], ['apply', 'poison', 4]] },
              dive: { n: '急降下', it: 'atk', fx: [['dmg', 21]] },
@@ -158,20 +176,20 @@
   // ===== 遭遇テーブル =====
   FD.ENCOUNTERS = {
     1: {
-      weak: [['slime'], ['goblin', 'goblin'], ['bat', 'bat', 'bat'], ['wolf']],
-      strong: [['slime', 'goblin'], ['shroom', 'bat'], ['wolf', 'wolf'], ['bandit', 'goblin'], ['shroom', 'slime'], ['slime', 'slime'], ['bandit', 'bat']],
+      weak: [['slime'], ['goblin', 'goblin'], ['bat', 'bat', 'bat'], ['wolf'], ['spider']],
+      strong: [['spider', 'goblin'], ['spider', 'spider'], ['slime', 'goblin'], ['shroom', 'bat'], ['wolf', 'wolf'], ['bandit', 'goblin'], ['shroom', 'slime'], ['slime', 'slime'], ['bandit', 'bat']],
       elite: [['orc'], ['gslime'], ['treant']],
       boss: [['slimeking'], ['wyrmling']],
     },
     2: {
-      weak: [['skeleton'], ['cultist'], ['harpy', 'harpy']],
-      strong: [['skeleton', 'skeleton'], ['golem'], ['snake', 'harpy'], ['cultist', 'skeleton'], ['snake'], ['golem', 'harpy'], ['wraith', 'skeleton'], ['wraith', 'wraith']],
+      weak: [['skeleton'], ['cultist'], ['harpy', 'harpy'], ['mimic']],
+      strong: [['witch', 'skeleton'], ['witch', 'harpy'], ['skeleton', 'skeleton'], ['golem'], ['snake', 'harpy'], ['cultist', 'skeleton'], ['snake'], ['golem', 'harpy'], ['wraith', 'skeleton'], ['wraith', 'wraith']],
       elite: [['minotaur'], ['vampire']],
       boss: [['lich'], ['golemking']],
     },
     3: {
-      weak: [['gargoyle'], ['imp', 'imp'], ['eye']],
-      strong: [['darkknight'], ['wyvern'], ['gargoyle', 'imp'], ['eye', 'imp'], ['darkknight', 'gargoyle'], ['wyvern', 'imp']],
+      weak: [['gargoyle'], ['imp', 'imp'], ['eye'], ['salamander']],
+      strong: [['salamander', 'imp'], ['witch', 'gargoyle'], ['darkknight'], ['wyvern'], ['gargoyle', 'imp'], ['eye', 'imp'], ['darkknight', 'gargoyle'], ['wyvern', 'imp']],
       elite: [['hydra'], ['irongiant']],
       boss: [['demonlord']],
     },

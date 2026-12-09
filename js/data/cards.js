@@ -105,10 +105,36 @@
   c('c_bind', '呪縛', 'curse', S, 'curse', -2, N, [], {}, { art: 'chain', unplayable: true, color: 'curse' });
   c('c_agony', '苦悶', 'curse', S, 'curse', -2, N, [], {}, { art: 'skull', unplayable: true, color: 'curse', inHandEnd: 2 });
 
+  // ===== 神官（奥義ゲージを溜めて奥義を連発する） =====
+  c('p_smite', '聖撃', 'priest', A, 'starter', 1, E, [['dmg', 6]], { fx: [['dmg', 9]] }, { art: 'holy' });
+  c('p_guard', '祈りの守り', 'priest', S, 'starter', 1, N, [['block', 5]], { fx: [['block', 8]] }, { art: 'shield' });
+  c('p_prayer', '祈祷', 'priest', S, 'starter', 1, N, [['block', 4], ['gauge', 3]], { fx: [['block', 6], ['gauge', 4]] }, { art: 'book' });
+  c('p_ray', '光線', 'priest', A, 'common', 1, E, [['dmg', 7], ['gauge', 2]], { fx: [['dmg', 10], ['gauge', 2]] }, { art: 'bolt' });
+  c('p_halo', '光の輪', 'priest', A, 'common', 1, ALL, [['dmg', 5], ['gauge', 1]], { fx: [['dmg', 8], ['gauge', 1]] }, { art: 'swirl' });
+  c('p_chant', '詠唱', 'priest', S, 'common', 0, N, [['gauge', 3], ['draw', 1]], { fx: [['gauge', 5], ['draw', 1]] }, { art: 'book' });
+  c('p_aegis', '加護の盾', 'priest', S, 'common', 1, N, [['block', 7], ['gauge', 2]], { fx: [['block', 10], ['gauge', 2]] }, { art: 'shield' });
+  c('p_mend', '癒しの手', 'priest', S, 'common', 1, N, [['heal', 5], ['block', 3]], { fx: [['heal', 7], ['block', 5]] }, { art: 'heart', exhaust: true });
+  c('p_rebuke', '叱責', 'priest', A, 'common', 1, E, [['dmg', 6], ['apply', 'weak', 1]], { fx: [['dmg', 8], ['apply', 'weak', 2]] }, { art: 'down' });
+  c('p_bolts', '聖弾', 'priest', A, 'common', 1, RND, [['dmg', 3, 3]], { fx: [['dmg', 4, 3]] }, { art: 'star' });
+  c('p_radiant', '光輝の剣', 'priest', A, 'common', 1, E, [['special', 'gaugeStrike', 4]], { fx: [['special', 'gaugeStrike', 7]] }, { art: 'sword' });
+  c('p_devotion', '献身', 'priest', P, 'uncommon', 1, N, [['self', 'devotion', 2]], { fx: [['self', 'devotion', 3]] }, { art: 'cup' });
+  c('p_haloP', '光輪の冠', 'priest', P, 'uncommon', 1, N, [['self', 'halo', 1]], { cost: 0 }, { art: 'crown' });
+  c('p_release', '解放', 'priest', A, 'uncommon', 1, E, [['special', 'release', 2]], { fx: [['special', 'release', 3]] }, { art: 'boom' });
+  c('p_consecrate', '聖別', 'priest', A, 'uncommon', 2, ALL, [['dmg', 10], ['gauge', 3]], { fx: [['dmg', 14], ['gauge', 3]] }, { art: 'holy' });
+  c('p_martyr', '殉教', 'priest', S, 'uncommon', 0, N, [['loseHp', 4], ['gauge', 7]], { fx: [['loseHp', 4], ['gauge', 9]] }, { art: 'heart' });
+  c('p_sanctuary', '聖域', 'priest', S, 'uncommon', 2, N, [['block', 15], ['gauge', 1]], { fx: [['block', 20], ['gauge', 1]] }, { art: 'castle' });
+  c('p_purify', '清めの光', 'priest', S, 'uncommon', 1, N, [['cleanse'], ['block', 6], ['gauge', 2]], { fx: [['cleanse'], ['block', 9], ['gauge', 2]] }, { art: 'feather' });
+  c('p_judge', '天罰', 'priest', A, 'uncommon', 2, E, [['dmg', 14], ['apply', 'vuln', 2]], { fx: [['dmg', 18], ['apply', 'vuln', 2]] }, { art: 'bolt' });
+  c('p_miracle', '奇跡', 'priest', S, 'rare', 1, N, [['special', 'miracle']], { cost: 0 }, { art: 'star', exhaust: true });
+  c('p_wrath', '神の怒り', 'priest', A, 'rare', 3, E, [['dmg', 30]], { fx: [['dmg', 40]] }, { art: 'hammer' });
+  c('p_saint', '聖者の威光', 'priest', P, 'rare', 2, N, [['self', 'devotion', 2], ['self', 'dex', 2]], { cost: 1 }, { art: 'holy' });
+  c('p_doom', '最後の審判', 'priest', A, 'rare', 2, ALL, [['special', 'gaugeAll', 6]], { fx: [['special', 'gaugeAll', 10]] }, { art: 'eye' });
+
   FD.STARTER_DECK = {
     knight: ['k_strike', 'k_strike', 'k_strike', 'k_strike', 'k_strike', 'k_defend', 'k_defend', 'k_defend', 'k_defend', 'k_bash'],
     mage: ['m_bolt', 'm_bolt', 'm_bolt', 'm_bolt', 'm_ward', 'm_ward', 'm_ward', 'm_ward', 'm_fireball', 'm_think'],
     rogue: ['r_stab', 'r_stab', 'r_stab', 'r_stab', 'r_stab', 'r_dodge', 'r_dodge', 'r_dodge', 'r_dodge', 'r_poisonblade'],
+    priest: ['p_smite', 'p_smite', 'p_smite', 'p_smite', 'p_guard', 'p_guard', 'p_guard', 'p_guard', 'p_prayer', 'p_prayer'],
   };
 
   // 強化を反映した定義を返す
@@ -157,6 +183,8 @@
         case 'loseHp': parts.push(`HPを${a}失う。`); break;
         case 'add': parts.push(`${CARDS[a].name}を${b}枚手札に加える。`); break;
         case 'gold': parts.push(`金貨+${a}。`); break;
+        case 'gauge': parts.push(`奥義ゲージ+${a}。`); break;
+        case 'cleanse': parts.push('自分の弱体系の状態を消す。'); break;
         case 'special':
           if (a === 'bodyslam') parts.push('現在のブロック値ぶんのダメージ。');
           else if (a === 'detonate') parts.push(`対象の火傷×${b}のダメージを与え、火傷を消す。`);
@@ -165,6 +193,10 @@
           else if (a === 'finisher') parts.push(`このターン使ったアタック1枚につき${b}ダメージ。`);
           else if (a === 'slayer') parts.push(`${b}ダメージ。エリート・ボスには2倍。`);
           else if (a === 'execute') parts.push(`${b}ダメージ。対象が脆弱なら2倍。`);
+          else if (a === 'gaugeStrike') parts.push(`${b}＋奥義ゲージ量のダメージ。`);
+          else if (a === 'gaugeAll') parts.push(`敵全体に${b}＋奥義ゲージ量のダメージ。`);
+          else if (a === 'release') parts.push(`奥義ゲージをすべて消費し、その${b}倍のダメージ。`);
+          else if (a === 'miracle') parts.push('奥義ゲージを満タンにする。');
           else if (a === 'doubleBlock') parts.push('現在のブロックを2倍にする。');
           break;
       }

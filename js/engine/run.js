@@ -18,7 +18,7 @@
     };
     FD.C = null;
     FD.STARTER_DECK[charId].forEach(id => S.deck.push({ id, up: 0, uid: FD.uid() }));
-    if (S.asc >= 5) { S.deck.push({ id: 'c_bind', up: 0, uid: FD.uid() }); S.maxHp -= 5; S.hp -= 5; }
+    if (S.asc >= 5) { S.deck.push({ id: 'c_bind', up: 0, uid: FD.uid() }); }
     S.relicPool = FD.shuffle(Object.keys(FD.RELICS).filter(id => {
       const r = FD.RELICS[id];
       return r.tier !== 'starter' && r.tier !== 'boss' && r.lock <= FD.M.rank;
@@ -218,6 +218,7 @@
   FD.leaveReward = function () {
     const S = FD.S, R = S.reward;
     if (R && !R.goldTaken) FD.takeGold();
+    if (R && R.potion && !R.potionTaken) FD.takeRewardPotion();
     const wasBoss = R && R.kind === 'boss';
     S.reward = null;
     if (wasBoss) nextAct(); else S.screen = 'map';
