@@ -45,6 +45,7 @@
     win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, 'square', 0.05, 1, i * 0.11)); },
     lose: () => { [392, 330, 262, 196].forEach((f, i) => tone(f, 0.3, 'triangle', 0.07, 1, i * 0.2)); },
     turn: () => tone(440, 0.08, 'triangle', 0.05),
+    ult: () => { [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, 'square', 0.05, 1, i * 0.06)); noise(0.4, 0.08, 0.3); },
     open: () => { tone(300, 0.1, 'square', 0.04); tone(600, 0.1, 'square', 0.04, 1, 0.1); tone(1200, 0.2, 'square', 0.04, 1, 0.2); },
   };
   FD.sfx = function (name) {

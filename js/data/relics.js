@@ -24,6 +24,7 @@
     turnEnd: () => { if (P().block === 0) P().block += 6; } });
 
   r('horn', '角笛', 'common', '戦闘開始時、敵全体に弱体1。', { icon: 'bell', col: '#c0a070', lock: 1, combatStart: () => FD.C.enemies.forEach(e => FD.applySt(e, 'weak', 1)) });
+  r('headband', '闘魂の鉢巻', 'common', '戦闘開始時、奥義ゲージ+6。', { icon: 'star', col: '#ff8040', combatStart: () => FD.addGauge(6) });
   r('lantern', 'ランタン', 'common', '1ターン目、エネルギー+1。', { icon: 'fire', col: '#ffc040', lock: 3, combatStart: () => { FD.C.energyBonus1 += 1; } });
   r('whetstone', '砥石', 'common', '拾った時、ランダムなアタック2枚を強化。', { icon: 'sword', col: '#c0c0c0', lock: 5,
     pickup: () => FD.shuffle(FD.S.deck.filter(c => FD.canUpgrade(c) && FD.CARDS[c.id].type === 'attack')).slice(0, 2).forEach(c => { c.up = 1; }) });

@@ -64,6 +64,7 @@
   AI.playTurn = function () {
     let guard = 0;
     while (FD.C && !FD.C.over && FD.C.phase === 'player' && guard++ < 30) {
+      if (FD.canUlt()) { FD.useUlt(); continue; }
       const ch = AI.chooseCard();
       if (!ch) break;
       FD.playCard(ch.i, ch.t);

@@ -148,6 +148,7 @@
           <div class="energy ${C.energy === 0 ? 'zero' : ''}" id="energy">${C.energy}/${3 + FD.relicSum('energy') + (p.st.mana || 0)}</div>
           <div class="pile" data-act="viewDraw" data-free="1">山札<b>${C.draw.length}</b></div>
           <div class="pile" data-act="viewDiscard" data-free="1">捨て札<b>${C.discard.length}</b></div>
+          ${(() => { const g = p.gauge || 0, full = g >= FD.GAUGE_MAX; return `<div class="ult ${full ? 'full' : ''}" id="ultbtn" data-act="ultInfo" style="--g:${g / FD.GAUGE_MAX * 100}%"><span>奥義</span><b>${full ? 'MAX' : g + '/' + FD.GAUGE_MAX}</b></div>`; })()}
           <span class="sp"></span>
           <button class="btn endturn ${!anyPlayable && C.phase === 'player' ? 'flash' : ''} ${C.phase !== 'player' ? 'disabled' : ''}" data-act="endTurn">${C.phase === 'player' ? 'ターン終了' : '敵のターン'}</button>
         </div>
@@ -199,6 +200,34 @@
     const C = FD.C;
     UI.modal(`<h3>捨て札（${C.discard.length}枚）</h3>` + UI.deckListHtml(C.discard) + (C.exhaust.length ? `<h3>廃棄（${C.exhaust.length}枚）</h3>` + UI.deckListHtml(C.exhaust) : ''));
   };
+  A.ultInfo = () => {
+    const u = FD.ULTS[FD.S.char], C = FD.C;
+    const can = FD.canUlt();
+    FD.sfx('tap');
+    UI.mact.ultGo = () => { UI.closeModal(); UI.doUlt(); };
+    UI.modal(`<h3 style="color:var(--gold)">奥義「${esc(u.name)}」</h3><p class="evtext">${esc(u.desc)}</p>
+      <p class="dim" style="font-size:12px">カードを使うたび・攻撃でダメージを受けるたびにゲージが1溜まる（最大${FD.GAUGE_MAX}）。満タンでエネルギーを使わずに発動できる。ゲージは戦闘ごとにリセット。</p>
+      <button class="btn primary ${can ? '' : 'disabled'}" data-mact="ultGo">${can ? '発動する' : `ゲージ ${C.player.gauge || 0}/${FD.GAUGE_MAX}`}</button>`);
+  };
+  UI.doUlt = async function () {
+    const C = FD.C;
+    if (!FD.canUlt() || UI.busy) return;
+    UI.busy = true; UI.sel = -1;
+    const snap = UI.snapshot();
+    FD.useUlt();
+    const fx = C.fx.splice(0);
+    UI.prepDying(fx);
+    UI.disp = snap;
+    UI.render();
+    await UI.playFx(fx);
+    UI.disp = null;
+    UI.dying.clear();
+    if (stale(C)) return;
+    FD.saveRun();
+    if (C.over) { await UI.combatEnd(); return; }
+    UI.render();
+    UI.busy = false;
+  };
   A.endTurn = () => {
     const C = FD.C;
     if (C.phase !== 'player' || C.over) return;
@@ -242,6 +271,7 @@
         case 'msg': UI.floatAt(node, f.text, 'msg', -40); if (f.big) { UI.banner(f.text); await UI.wait(700); } await UI.wait(80); break;
         case 'eact': pulse(node, 'lunge'); UI.floatAt(node, f.name, 'msg', -60); await UI.wait(220); break;
         case 'die': FD.sfx('die'); await UI.wait(150); break;
+        case 'ult': UI.banner('奥義「' + f.name + '」', 'ultb'); FD.sfx('ult'); pulse(document.getElementById('up'), 'lunge'); await UI.wait(650); break;
         case 'gold': UI.floatAt(document.getElementById('energy'), '金貨+' + f.n, 'msg'); FD.sfx('coin'); break;
         case 'energy': UI.floatAt(document.getElementById('energy'), '+' + f.n, 'msg'); break;
       }

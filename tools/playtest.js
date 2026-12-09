@@ -88,6 +88,9 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
         break;
       }
       case 'combat': {
+        if (await page.evaluate(() => FD.canUlt())) {
+          await tap('#ultbtn'); if (!seen.ult) { seen.ult = 1; await shot('ult_modal'); } await tap('[data-mact="ultGo"]'); break;
+        }
         const ch = await page.evaluate(() => FDAI.chooseCard());
         if (!ch) { await tap('[data-act="endTurn"]'); break; }
         const needT = await page.evaluate(i => FD.needsTarget(FD.C.hand[i]) && FD.alive().length > 1, ch.i);

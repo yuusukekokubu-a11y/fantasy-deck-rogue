@@ -50,6 +50,7 @@
     fx({ t: 'dmg', tgt: tid(t), n: dmg, blocked, hp: hpOf(t), block: t.block });
     if (t.isPlayer) {
       FD.C.dmgTaken = (FD.C.dmgTaken || 0) + dmg;
+      if (isAttack && dmg > 0) FD.addGauge(1);
       if (!FD.C.angelUsed && FD.hasRelic('angel') && FD.S.hp > 0 && FD.S.hp < FD.S.maxHp / 2) {
         FD.C.angelUsed = true; FD.healPlayer(12); fx({ t: 'msg', tgt: 'p', text: '守護天使！' });
       }
@@ -138,6 +139,8 @@
     const d = FD.ENEMIES[id], S = FD.S;
     let hp = FD.ri(d.hp[0], d.hp[1]);
     let dmgPlus = 0;
+    // 奥義ゲージ導入に合わせ、第2幕以降の敵を少しだけ硬くする
+    hp = Math.round(hp * ([1, 1, 1.1, 1.15][S.act] || 1));
     if (d.elite && S.asc >= 1) hp = Math.round(hp * 1.2);
     if (!d.elite && !d.boss && S.asc >= 2) { hp = Math.round(hp * 1.1); dmgPlus = 1; }
     if (d.boss && S.asc >= 4) hp = Math.round(hp * 1.15);
@@ -180,7 +183,7 @@
     const S = FD.S;
     const C = FD.C = S.combat = {
       kind, turn: 0, energy: 0, fx: [], over: false, phase: 'player', eidx: 0,
-      player: { isPlayer: true, block: 0, st: {} },
+      player: { isPlayer: true, block: 0, st: {}, gauge: 0 },
       enemies: encIds.map(makeEnemy),
       draw: [], hand: [], discard: [], exhaust: [],
       attacksThisTurn: 0, cardsThisTurn: 0, drawBonus1: 0, energyBonus1: 0,
@@ -261,6 +264,61 @@
     return d.tgt === 'enemy';
   };
 
+  // カード・奥義・ポーションの効果を解決する
+  FD.resolveFx = function (d, target, xVal, isShiv) {
+    const C = FD.C, S = FD.S, p = C.player;
+    const targets = () => d.tgt === 'all' ? FD.alive() : (target && !target.dead ? [target] : []);
+    for (const f of d.fx) {
+      if (C.over) break;
+      const [op, a, b, c] = f;
+      switch (op) {
+        case 'dmg': {
+          const hits = b === 'X' ? xVal : (b || 1);
+          for (let h = 0; h < hits; h++) {
+            if (d.tgt === 'rand') { const t = FD.randomEnemy(); if (t) FD.dealDamage(p, t, FD.calcAttack(p, t, a, isShiv), true); }
+            else for (const t of targets()) FD.dealDamage(p, t, FD.calcAttack(p, t, a, isShiv), true);
+            if (C.over) break;
+          }
+          break;
+        }
+        case 'block': gainBlock(p, a, true); break;
+        case 'draw': FD.drawCards(a); break;
+        case 'energy': C.energy += a; fx({ t: 'energy', n: a }); break;
+        case 'apply': for (const t of targets()) FD.applySt(t, a, b); break;
+        case 'self': FD.addSt(p, a, b); break;
+        case 'heal': FD.healPlayer(a); break;
+        case 'loseHp': hpLoss(p, a); break;
+        case 'add': FD.addToHand(a, b, !!c); break;
+        case 'gold': if (!FD.hasRelic('scales')) { S.gold += a; fx({ t: 'gold', n: a }); } break;
+        case 'gauge': FD.addGauge(a); break;
+        case 'cleanse': FD.DEBUFFS.forEach(k => delete p.st[k]); fx({ t: 'msg', tgt: 'p', text: '浄化' }); break;
+        case 'special': special(a, b, target, p); break;
+      }
+    }
+  };
+
+  // ===== 奥義ゲージ =====
+  FD.GAUGE_MAX = 15;
+  FD.addGauge = function (n) {
+    const p = FD.C.player;
+    const before = p.gauge || 0;
+    p.gauge = Math.min(FD.GAUGE_MAX, before + n);
+    if (p.gauge === FD.GAUGE_MAX && before < FD.GAUGE_MAX) fx({ t: 'msg', tgt: 'p', text: '奥義ゲージMAX！' });
+  };
+  FD.canUlt = function () {
+    const C = FD.C;
+    return !!C && C.phase === 'player' && !C.over && (C.player.gauge || 0) >= FD.GAUGE_MAX;
+  };
+  FD.useUlt = function () {
+    if (!FD.canUlt()) return false;
+    const C = FD.C, u = FD.ULTS[FD.S.char];
+    C.player.gauge = 0;
+    fx({ t: 'ult', name: u.name });
+    FD.S.stats.ults = (FD.S.stats.ults || 0) + 1;
+    FD.resolveFx(u, null, 0, false);
+    return true;
+  };
+
   FD.playCard = function (i, ti) {
     const C = FD.C, S = FD.S, p = C.player;
     const chk = FD.canPlay(i);
@@ -279,34 +337,7 @@
     C.hand.splice(i, 1);
     fx({ t: 'play', id: card.id, name: FD.cardName(card), type: d.type });
     S.stats.cards++;
-    const isShiv = card.id === 'shiv';
-    const targets = () => d.tgt === 'all' ? FD.alive() : (target && !target.dead ? [target] : []);
-
-    for (const f of d.fx) {
-      if (C.over) break;
-      const [op, a, b] = f;
-      switch (op) {
-        case 'dmg': {
-          const hits = b === 'X' ? xVal : (b || 1);
-          for (let h = 0; h < hits; h++) {
-            if (d.tgt === 'rand') { const t = FD.randomEnemy(); if (t) FD.dealDamage(p, t, FD.calcAttack(p, t, a, isShiv), true); }
-            else for (const t of targets()) FD.dealDamage(p, t, FD.calcAttack(p, t, a, isShiv), true);
-            if (C.over) break;
-          }
-          break;
-        }
-        case 'block': gainBlock(p, a, true); break;
-        case 'draw': FD.drawCards(a); break;
-        case 'energy': C.energy += a; fx({ t: 'energy', n: a }); break;
-        case 'apply': for (const t of targets()) FD.applySt(t, a, b); break;
-        case 'self': FD.addSt(p, a, b); break;
-        case 'heal': FD.healPlayer(a); break;
-        case 'loseHp': hpLoss(p, a); break;
-        case 'add': FD.addToHand(a, b, false); break;
-        case 'gold': if (!FD.hasRelic('scales')) { S.gold += a; fx({ t: 'gold', n: a }); } break;
-        case 'special': special(a, b, target, p); break;
-      }
-    }
+    FD.resolveFx(d, target, xVal, card.id === 'shiv');
     // 行き先
     if (d.type === 'power') { /* 消える */ }
     else if (d.exhaust) C.exhaust.push(card);
@@ -314,6 +345,7 @@
 
     C.cardsThisTurn++;
     if (d.type === 'attack') C.attacksThisTurn++;
+    if (!C.over) FD.addGauge(1 + FD.relicSum('gaugeBonus'));
     if (!C.over) {
       if (p.st.afterImage) gainBlock(p, p.st.afterImage, false);
       if (d.type === 'skill') FD.alive().forEach(e => { if (e.st.enrage) FD.addSt(e, 'str', e.st.enrage); });
