@@ -215,6 +215,7 @@
     if (p.st.firePow) FD.alive().forEach(e => FD.applySt(e, 'burn', p.st.firePow));
     if (p.st.noxious) FD.alive().forEach(e => FD.applySt(e, 'poison', p.st.noxious));
     if (p.st.blades) FD.addToHand('shiv', p.st.blades, false);
+    if (p.st.devotion) FD.addGauge(p.st.devotion);
     S.relics.forEach(id => FD.RELICS[id].turnStart && FD.RELICS[id].turnStart());
     if (C.over) return;
     const n = Math.max(0, 5 + FD.relicSum('drawMod') + (p.st.wisdom || 0) + (C.turn === 1 ? C.drawBonus1 : 0));
@@ -317,6 +318,7 @@
     fx({ t: 'ult', name: u.name });
     FD.S.stats.ults = (FD.S.stats.ults || 0) + 1;
     FD.resolveFx(u, null, 0, false);
+    if (C.player.st.halo && !C.over) { C.energy += C.player.st.halo; fx({ t: 'energy', n: C.player.st.halo }); FD.drawCards(1); }
     return true;
   };
 
@@ -397,6 +399,10 @@
         FD.dealDamage(p, target, FD.calcAttack(p, target, b * n), true);
         if (!target.dead && target.st.burn) { delete target.st.burn; fx({ t: 'msg', tgt: tid(target), text: '火傷が爆ぜた' }); }
       } break;
+      case 'gaugeStrike': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, n + (p.gauge || 0)), true); break;
+      case 'gaugeAll': { const g = p.gauge || 0; FD.alive().forEach(e => FD.dealDamage(p, e, FD.calcAttack(p, e, n + g), true)); } break;
+      case 'release': if (target) { const g = p.gauge || 0; p.gauge = 0; FD.dealDamage(p, target, FD.calcAttack(p, target, g * n), true); } break;
+      case 'miracle': FD.addGauge(FD.GAUGE_MAX); break;
       case 'catalyst': if (target && target.st.poison) FD.addSt(target, 'poison', target.st.poison); break;
       case 'inferno': FD.alive().forEach(e => { if (e.st.burn) FD.addSt(e, 'burn', e.st.burn); }); break;
       case 'finisher': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, n * C.attacksThisTurn), true); break;

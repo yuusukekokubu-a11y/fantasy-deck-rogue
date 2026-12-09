@@ -94,6 +94,7 @@
     k_inflame: 8, k_demon: 9, k_heavy: 6, k_shrug: 6, k_metal: 7, k_whirl: 6, k_holy: 8, k_cleave: 5, k_imperv: 6, k_barricade: 5, k_twin: 4, k_wall: 5,
     m_firepow: 8, m_wisdom: 8, m_fount: 8, m_firestorm: 7, m_meteor: 8, m_chain: 5, m_icelance: 6, m_thunder: 7, m_sand: 6, m_missile: 5, m_detonate: 5, m_inferno: 5,
     r_noxious: 8, r_accuracy: 8, r_bladerain: 7, r_catalyst: 6, r_fog: 6, r_plague: 8, r_footwork: 7, r_afterimage: 7, r_bladestorm: 6, r_smoke: 7, r_deadly: 5,
+    p_devotion: 8, p_haloP: 7, p_consecrate: 7, p_miracle: 6, p_saint: 8, p_doom: 7, p_judge: 6, p_wrath: 6, p_chant: 5, p_release: 5, p_martyr: 5,
     n_hero: 7, n_slayer: 5, n_flash: 4,
   };
   AI.cardScore = function (id) {

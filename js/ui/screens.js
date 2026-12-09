@@ -121,7 +121,7 @@
       const M = FD.M, t = UI.codexTab;
       let body = '';
       if (t === 'cards') {
-        for (const cls of ['knight', 'mage', 'rogue', 'neutral']) {
+        for (const cls of FD.CHAR_ORDER.concat(['neutral'])) {
           const label = cls === 'neutral' ? '共通' : FD.CHARS[cls].name;
           const list = Object.values(FD.CARDS).filter(d => d.cls === cls && d.rar !== 'special');
           body += `<h3>${label}</h3><div class="cardgrid">` + list.map(d => d.lock <= M.rank

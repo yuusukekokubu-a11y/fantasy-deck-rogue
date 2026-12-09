@@ -20,7 +20,7 @@
   };
   UI.enemySpr = function (e, px, cls) {
     const d = FD.ENEMIES[e.id];
-    return UI.spr(d.spr, px, { pal: d.pal, flip: ['knight', 'mage', 'rogue'].includes(d.spr), crown: d.crown, horns: d.horns, cls });
+    return UI.spr(d.spr, px, { pal: d.pal, flip: ['knight', 'mage', 'rogue', 'priest'].includes(d.spr), crown: d.crown, horns: d.horns, cls });
   };
 
   // ===== カード =====

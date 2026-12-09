@@ -14,7 +14,7 @@
   FD.RANK_NAMES = ['見習い', '駆け出し', '冒険者', '熟練者', '勇士', '英傑', '勇者', '伝説', '神話'];
 
   function defaultMeta() {
-    return { ver: 1, fame: 0, rank: 0, chars: { knight: true }, maxAsc: { knight: 0, mage: 0, rogue: 0 },
+    return { ver: 1, fame: 0, rank: 0, chars: { knight: true }, maxAsc: { knight: 0, mage: 0, rogue: 0, priest: 0 },
       beatAct1: false, runs: 0, wins: 0, winsBy: {}, bestFloor: 0, history: [],
       settings: { sound: true, speed: 1 }, tutorialSeen: false };
   }
@@ -35,6 +35,8 @@
     M.rank = FD.rankOf(M.fame);
     if (M.beatAct1 || M.rank >= 3) M.chars.mage = true;
     if (M.wins > 0 || M.rank >= 6) M.chars.rogue = true;
+    if (M.rank >= 4) M.chars.priest = true;
+    if (M.maxAsc.priest === undefined) M.maxAsc.priest = 0;
   };
 
   FD.saveRun = function () {

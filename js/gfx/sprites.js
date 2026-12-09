@@ -40,6 +40,23 @@
     '..RRRRRRRRRRRt..',
     '..rrrrrrrrrrrt..',
     '....LL...LL.....']);
+  s('priest', { W: '#f4f0e8', w: '#c8c0d8', y: '#f0c040', F: '#f0c8a0', e: '#2a1a1a', h: '#f0d878', o: '#fff4a0', t: '#a07030', B: '#5a8cff', L: '#4a3a3a' }, [
+    '.......WW....o..',
+    '......WWWW..ooo.',
+    '.....WWyyWW..o..',
+    '....WWWWWWWW.t..',
+    '....WhFFFFhW.t..',
+    '....hFeFFeFh.t..',
+    '....hFFFFFFh.t..',
+    '...WWWWyWWWWWF..',
+    '..WWWWWyWWWW.t..',
+    '..FWWyyyyyWW.t..',
+    '...WWWWyWWWW.t..',
+    '...WWWWyWWWW.t..',
+    '..WWWWWBWWWWWt..',
+    '..wwwwwBwwwwwt..',
+    '..wwwwwwwwwww...',
+    '....LL...LL.....']);
   s('rogue', { C: '#2e6a3a', F: '#f0c8a0', e: '#1a1a1a', M: '#3a3a4a', T: '#6a4a3a', b: '#c0a040', d: '#dde4f0', L: '#2a2020' }, [
     '................',
     '......CCCC......',
