@@ -91,6 +91,15 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
         if (await page.evaluate(() => FD.canUlt())) {
           await tap('#ultbtn'); if (!seen.ult) { seen.ult = 1; await shot('ult_modal'); } await tap('[data-mact="ultGo"]'); break;
         }
+        // ポーションは見つけたら使う（UI経路の確認用）
+        const pot = await page.evaluate(() => { const S = FD.S; if (!S.potions || !S.potions.length || FD.C.phase !== 'player') return null; const d = FD.POTIONS[S.potions[0]]; const al = FD.alive(); return { tgt: d.tgt, multi: al.length > 1, t: FD.C.enemies.indexOf(al[0]) }; });
+        if (pot) {
+          await tap('.pot[data-i="0"]'); if (!seen.pot) { seen.pot = 1; await shot('potion_modal'); }
+          await tap('[data-mact="potUse"]');
+          if (pot.tgt === 'enemy' && pot.multi) await tap(`#u${pot.t}`);
+          seen.potUsed = (seen.potUsed || 0) + 1;
+          break;
+        }
         const ch = await page.evaluate(() => FDAI.chooseCard());
         if (!ch) { await tap('[data-act="endTurn"]'); break; }
         const needT = await page.evaluate(i => FD.needsTarget(FD.C.hand[i]) && FD.alive().length > 1, ch.i);
@@ -104,6 +113,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
         const R = await page.evaluate(() => FD.S.reward);
         if (!R.goldTaken && R.gold) { await tap('[data-act="rGold"]'); break; }
         if (R.relic && !R.relicTaken) { await tap('[data-act="rRelic"]'); break; }
+        if (R.potion && !R.potionTaken && !seen.rpot) { seen.rpot = 1; await shot('reward_potion'); await tap('[data-act="rPotion"]'); break; }
         if (!R.bossDone) { await tap('[data-act="rBoss"]'); await tap('[data-mact="bs"]'); await tap('[data-mact="bsTake"]'); break; }
         if (!R.cardsDone) {
           await tap('[data-act="rCards"]');

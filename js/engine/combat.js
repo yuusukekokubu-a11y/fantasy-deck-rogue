@@ -140,10 +140,11 @@
     let hp = FD.ri(d.hp[0], d.hp[1]);
     let dmgPlus = 0;
     // 奥義ゲージ導入に合わせ、第2幕以降の敵を少しだけ硬くする
-    hp = Math.round(hp * ([1, 1, 1.1, 1.15][S.act] || 1));
+    hp = Math.round(hp * ([1, 1, 1.12, 1.2][S.act] || 1));
     if (d.elite && S.asc >= 1) hp = Math.round(hp * 1.2);
     if (!d.elite && !d.boss && S.asc >= 2) { hp = Math.round(hp * 1.1); dmgPlus = 1; }
-    if (d.boss && S.asc >= 4) hp = Math.round(hp * 1.15);
+    if (d.boss && S.asc >= 4) { hp = Math.round(hp * 1.15); dmgPlus = 2; }
+    if (d.elite && S.asc >= 5) dmgPlus = 2;
     const e = { id, name: d.name, hp, maxHp: hp, block: 0, st: Object.assign({}, d.init || {}), dmgPlus,
       pat: d.pattern || null, pi: 0, hist: [], intent: null, dead: false };
     if (d.pattern) e.pi = d.loopFrom === undefined && !d.boss && !d.elite ? Math.floor(FD.R() * d.pattern.length) : 0;
@@ -316,6 +317,39 @@
     fx({ t: 'ult', name: u.name });
     FD.S.stats.ults = (FD.S.stats.ults || 0) + 1;
     FD.resolveFx(u, null, 0, false);
+    return true;
+  };
+
+  // ===== ポーション =====
+  FD.potionSlots = function () { return 3 + FD.relicSum('potionSlots') - (FD.S.asc >= 3 ? 1 : 0); };
+  FD.gainPotion = function (id) {
+    const S = FD.S; S.potions = S.potions || [];
+    if (!id || S.potions.length >= FD.potionSlots()) return false;
+    S.potions.push(id); return true;
+  };
+  FD.discardPotion = function (i) { const S = FD.S; if (S.potions && S.potions[i]) S.potions.splice(i, 1); };
+  FD.canUsePotion = function (i) {
+    const S = FD.S, id = S.potions && S.potions[i];
+    if (!id) return false;
+    const d = FD.POTIONS[id];
+    if (FD.C && !FD.C.over) return FD.C.phase === 'player';
+    return !!d.anywhere && !FD.C;
+  };
+  FD.usePotion = function (i, ti) {
+    if (!FD.canUsePotion(i)) return false;
+    const S = FD.S, C = FD.C, id = S.potions[i], d = FD.POTIONS[id];
+    let target = null;
+    if (d.tgt === 'enemy') {
+      if (!C) return false;
+      target = C.enemies[ti];
+      if (!target || target.dead) return false;
+    }
+    S.potions.splice(i, 1);
+    S.stats.potions = (S.stats.potions || 0) + 1;
+    if (!C) { d.fx.forEach(f => { if (f[0] === 'heal') FD.healPlayer(f[1]); }); return true; }
+    fx({ t: 'potion', name: d.name, col: d.col });
+    FD.resolveFx(d, target, 0, false);
+    if (FD.hasRelic('alembic')) FD.addGauge(3);
     return true;
   };
 

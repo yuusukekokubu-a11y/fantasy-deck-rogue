@@ -81,7 +81,8 @@
       const W = Math.min(430, document.getElementById('app').clientWidth || 390);
       const n = C.enemies.length;
       const selCard = UI.sel >= 0 ? C.hand[UI.sel] : null;
-      const targeting = selCard && FD.needsTarget(selCard) && FD.canPlay(UI.sel).ok;
+      const potTgt = UI.potSel >= 0 && S.potions && S.potions[UI.potSel] ? FD.POTIONS[S.potions[UI.potSel]] : null;
+      const targeting = (selCard && FD.needsTarget(selCard) && FD.canPlay(UI.sel).ok) || (potTgt && potTgt.tgt === 'enemy');
       const enemies = C.enemies.map((e, i) => {
         const d = FD.ENEMIES[e.id];
         const sz = Math.min(Math.round(100 * (d.scale || 1)), Math.floor((W - 10) / n) - 6, 170);
@@ -108,7 +109,9 @@
 
       // 情報欄
       let info;
-      if (selCard) {
+      if (potTgt) {
+        info = `<div><b>${esc(potTgt.name)}</b>　${esc(potTgt.desc)}<br><b>▶ 対象の敵をタップ</b>（ポーションをもう一度タップでやめる）</div>`;
+      } else if (selCard) {
         const chk = FD.canPlay(UI.sel);
         const d = FD.cardDef(selCard);
         let hint = '';
@@ -174,12 +177,13 @@
       return;
     }
     FD.sfx('tap');
-    UI.sel = i;
+    UI.sel = i; UI.potSel = -1;
     UI.render();
   };
   A.tapEnemy = d => {
     const C = FD.C, i = +d.i, e = C.enemies[i];
     if (!e || e.dead) return;
+    if (UI.potSel >= 0 && C.phase === 'player') { UI.doPotion(UI.potSel, i); return; }
     if (UI.sel >= 0 && C.hand[UI.sel] && FD.needsTarget(C.hand[UI.sel]) && FD.canPlay(UI.sel).ok && C.phase === 'player') {
       UI.doPlay(UI.sel, i);
       return;
@@ -272,6 +276,7 @@
         case 'eact': pulse(node, 'lunge'); UI.floatAt(node, f.name, 'msg', -60); await UI.wait(220); break;
         case 'die': FD.sfx('die'); await UI.wait(150); break;
         case 'ult': UI.banner('奥義「' + f.name + '」', 'ultb'); FD.sfx('ult'); pulse(document.getElementById('up'), 'lunge'); await UI.wait(650); break;
+        case 'potion': UI.floatAt(document.getElementById('up'), f.name, 'msg'); FD.sfx('heal'); await UI.wait(250); break;
         case 'gold': UI.floatAt(document.getElementById('energy'), '金貨+' + f.n, 'msg'); FD.sfx('coin'); break;
         case 'energy': UI.floatAt(document.getElementById('energy'), '+' + f.n, 'msg'); break;
       }

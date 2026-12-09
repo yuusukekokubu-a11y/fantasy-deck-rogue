@@ -16,7 +16,7 @@
   // 奥義（ゲージ満タンで発動。カードを使う・攻撃を受けるとゲージが溜まる）
   FD.ULTS = {
     knight: { name: '聖盾の誓い', tgt: 'none', fx: [['block', 20], ['self', 'str', 3]], desc: 'ブロック20を得て、筋力+3。' },
-    mage: { name: 'メテオストーム', tgt: 'all', fx: [['apply', 'burn', 4], ['dmg', 6]], desc: '敵全体に火傷4を与え、6ダメージ。' },
-    rogue: { name: '影分身', tgt: 'all', fx: [['add', 'shiv', 4, 1], ['apply', 'poison', 4]], desc: '投げナイフ+を4枚手札に加え、敵全体に毒4。' },
+    mage: { name: 'メテオストーム', tgt: 'all', fx: [['apply', 'burn', 3], ['dmg', 6]], desc: '敵全体に火傷3を与え、6ダメージ。' },
+    rogue: { name: '影分身', tgt: 'all', fx: [['add', 'shiv', 3, 1], ['apply', 'poison', 4]], desc: '投げナイフ+を3枚手札に加え、敵全体に毒4。' },
   };
 })();
