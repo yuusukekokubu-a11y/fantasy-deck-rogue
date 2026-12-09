@@ -201,7 +201,7 @@
     C.phase = 'player';
     C.attacksThisTurn = 0; C.cardsThisTurn = 0;
     // ブロックは毎ターン消える（1ターン目はレリックで得たぶんを残す・不屈なら残る）
-    if (!p.st.barricade && C.turn > 1) p.block = 0;
+    if (!p.st.barricade && C.turn > 1 && p.block) { p.block = 0; fx({ t: 'block', tgt: 'p', n: 0, block: 0 }); }
     // 毒・火傷
     tickDots(p);
     if (C.over) return;
@@ -379,7 +379,7 @@
   };
   function enemyAct(e) {
     const C = FD.C, p = C.player;
-    e.block = 0;
+    if (e.block) { e.block = 0; fx({ t: 'block', tgt: tid(e), n: 0, block: 0 }); }
     tickDots(e);
     if (e.dead || C.over) return;
     const d = FD.ENEMIES[e.id];

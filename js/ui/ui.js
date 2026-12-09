@@ -51,7 +51,7 @@
     const S = FD.S;
     const fl = S.pos ? (S.pos.r === 'boss' ? 'ボス' : (S.pos.r + 1) + '階') : '入口';
     return `<div class="topbar">
-      <span class="hp">♥${S.hp}/${S.maxHp}</span>
+      <span class="hp">♥${UI.disp && UI.disp.p ? UI.disp.p.hp : S.hp}/${S.maxHp}</span>
       <span class="gd">●${S.gold}</span>
       <span class="fl">第${S.act}幕 ${fl}</span>
       <span class="sp"></span>

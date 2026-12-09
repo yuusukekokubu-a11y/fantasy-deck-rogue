@@ -34,15 +34,39 @@
     return `次の行動「${m.n}」：${parts.join('、')}`;
   }
 
-  function unitBars(u, hp, maxHp) {
+  // 演出中は「演出前のHP・ブロック」を表示し、ダメージ数字と同時に減らす
+  UI.disp = null;
+  function barsHtml(hp, maxHp, block, danger) {
     const pct = Math.max(0, Math.min(100, hp / maxHp * 100));
-    const poisoned = (u.st.poison || 0) + (u.st.burn || 0) >= hp && hp > 0;
     return `<div class="bars">
-      ${u.block > 0 ? `<div class="blk">${u.block}</div>` : ''}
-      <div class="hpbar ${u.block > 0 ? 'hasblock' : ''}"><div class="fill ${poisoned ? 'poison' : ''}" style="width:${pct}%"></div><span>${hp}/${maxHp}</span></div>
-    </div>
-    <div class="sts">${UI.stsHtml(u.st)}</div>`;
+      ${block > 0 ? `<div class="blk">${block}</div>` : ''}
+      <div class="hpbar ${block > 0 ? 'hasblock' : ''}"><div class="fill ${danger ? 'poison' : ''}" style="width:${pct}%"></div><span>${hp}/${maxHp}</span></div>
+    </div>`;
   }
+  function unitBars(u, hp, maxHp, key) {
+    let block = u.block;
+    if (UI.disp && UI.disp[key]) { hp = UI.disp[key].hp; block = UI.disp[key].block; }
+    const danger = (u.st.poison || 0) >= hp && hp > 0;
+    return barsHtml(hp, maxHp, block, danger) + `<div class="sts">${UI.stsHtml(u.st)}</div>`;
+  }
+  UI.snapshot = function () {
+    const C = FD.C, d = { p: { hp: FD.S.hp, block: C.player.block } };
+    C.enemies.forEach((e, i) => { d[i] = { hp: e.hp, block: e.block }; });
+    return d;
+  };
+  // 1体ぶんのバーだけ書き換える
+  UI.setBar = function (key, hp, block) {
+    if (!UI.disp) return;
+    const cur = UI.disp[key] || (UI.disp[key] = { hp: 0, block: 0 });
+    if (hp !== undefined && hp !== null) cur.hp = hp;
+    if (block !== undefined && block !== null) cur.block = block;
+    const node = document.getElementById(key === 'p' ? 'up' : 'u' + key);
+    if (!node) return;
+    const bars = node.querySelector('.bars');
+    const maxHp = key === 'p' ? FD.S.maxHp : FD.C.enemies[key] && FD.C.enemies[key].maxHp;
+    if (bars && maxHp) bars.outerHTML = barsHtml(cur.hp, maxHp, cur.block, false);
+    if (key === 'p') { const t = document.querySelector('.topbar .hp'); if (t) t.textContent = `♥${cur.hp}/${FD.S.maxHp}`; }
+  };
 
   UI.screens.combat = {
     after() {
@@ -67,7 +91,7 @@
         return `<div class="${cls.join(' ')}" id="u${i}" data-act="tapEnemy" data-i="${i}" style="--sz:${sz}px">
           ${e.dead ? '<div class="intent"></div>' : intentHtml(e)}
           ${UI.enemySpr(e, null, 'body')}
-          ${unitBars(e, e.hp, e.maxHp)}
+          ${unitBars(e, e.hp, e.maxHp, i)}
           <div class="ename">${esc(e.name)}</div>
         </div>`;
       }).join('');
@@ -78,7 +102,7 @@
       const incHtml = inc > 0 && C.phase === 'player' ? `<div class="incoming ${net === 0 ? 'safe' : ''}">${net === 0 ? `敵の攻撃${inc}を防げる` : `被ダメ予測 ${net}`}</div>` : '';
       const player = `<div class="unit player" id="up" data-act="tapPlayer">
         ${UI.spr(FD.CHARS[S.char].spr, null, { cls: 'body' })}
-        ${unitBars(p, S.hp, S.maxHp)}
+        ${unitBars(p, S.hp, S.maxHp, 'p')}
         ${incHtml}
       </div>`;
 
@@ -201,10 +225,11 @@
             FD.sfx(f.n >= 15 ? 'bighit' : 'hit');
           }
           if (f.blocked > 0) { UI.floatAt(node, 'ブロック' + f.blocked, 'blocked', -20); if (f.n === 0) FD.sfx('blocked'); }
+          UI.setBar(f.tgt, f.hp, f.block);
           await UI.wait(110);
           break;
-        case 'block': if (f.n > 0) { UI.floatAt(node, '+' + f.n, 'blk'); FD.sfx('block'); await UI.wait(80); } break;
-        case 'heal': if (f.n > 0) { UI.floatAt(node, '+' + f.n, 'heal'); FD.sfx('heal'); await UI.wait(80); } break;
+        case 'block': UI.setBar(f.tgt, null, f.block); if (f.n > 0) { UI.floatAt(node, '+' + f.n, 'blk'); FD.sfx('block'); await UI.wait(80); } break;
+        case 'heal': UI.setBar(f.tgt, f.hp, null); if (f.n > 0) { UI.floatAt(node, '+' + f.n, 'heal'); FD.sfx('heal'); await UI.wait(80); } break;
         case 'st': {
           const def = FD.STATUS[f.st];
           if (!def || f.st === 'phase2') break;
@@ -229,12 +254,15 @@
     UI.busy = true; UI.sel = -1;
     FD.sfx('card');
     UI.flyCard(document.querySelector(`.hand .card[data-i="${i}"]`), FD.needsTarget(C.hand[i]) ? document.getElementById('u' + t) : null);
+    const snap = UI.snapshot();
     if (!FD.playCard(i, t)) { UI.busy = false; UI.render(); return; }
     const fx = C.fx.splice(0);
     UI.prepDying(fx);
+    UI.disp = snap;
     UI.render();
     if (d.type === 'attack') pulse(document.getElementById('up'), 'lunge');
     await UI.playFx(fx);
+    UI.disp = null;
     UI.dying.clear();
     if (stale(C)) return;
     FD.saveRun();
@@ -259,10 +287,13 @@
   UI.endTurn = async function () {
     const C = FD.C;
     UI.busy = true; UI.sel = -1;
+    const snap = UI.snapshot();
     FD.endPlayerTurn();
     const fx = C.fx.splice(0);
+    UI.disp = snap;
     UI.render();
     await UI.playFx(fx);
+    UI.disp = null;
     if (stale(C)) return;
     FD.saveRun();
     if (C.over) { await UI.combatEnd(); return; }
@@ -276,11 +307,14 @@
     while (C.phase === 'enemy' && !C.over && guard++ < 20) {
       await UI.wait(260);
       if (stale(C)) return;
+      const snap = UI.snapshot();
       FD.enemyStep();
       const fx = C.fx.splice(0);
       UI.prepDying(fx);
+      UI.disp = snap;
       UI.render();
       await UI.playFx(fx);
+      UI.disp = null;
       UI.dying.clear();
       if (stale(C)) return;
       FD.saveRun();
