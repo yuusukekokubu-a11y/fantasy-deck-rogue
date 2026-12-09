@@ -218,6 +218,7 @@
   FD.leaveReward = function () {
     const S = FD.S, R = S.reward;
     if (R && !R.goldTaken) FD.takeGold();
+    if (R && R.potion && !R.potionTaken) FD.takeRewardPotion();
     const wasBoss = R && R.kind === 'boss';
     S.reward = null;
     if (wasBoss) nextAct(); else S.screen = 'map';

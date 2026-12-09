@@ -128,6 +128,9 @@
             ? UI.cardHtml({ id: d.id, up: 0 }, { big: true, act: 'codexCard', i: 0, uid: d.id })
             : `<div class="locked-card">？？？<br>名声ランク${d.lock}で解放</div>`).join('') + '</div>';
         }
+      } else if (t === 'potions') {
+        body = Object.values(FD.POTIONS).map(p => `<div class="panel"><div class="tip">${UI.icon('flask', 40, p.col)}<div><div class="tn">${esc(p.name)}</div><div class="td">${esc(p.desc)}</div></div></div></div>`).join('')
+          + `<h3>奥義</h3>` + FD.CHAR_ORDER.map(c => `<div class="panel"><div class="tn" style="color:${FD.CHARS[c].col}">${FD.CHARS[c].name}「${esc(FD.ULTS[c].name)}」</div><div class="td">${esc(FD.ULTS[c].desc)}</div></div>`).join('');
       } else if (t === 'relics') {
         body = Object.values(FD.RELICS).map(r => r.lock <= M.rank
           ? `<div class="panel">${UI.relicTipHtml(r.id)}</div>`
@@ -149,6 +152,7 @@
         <div class="tabs">
           <button class="btn ${t === 'cards' ? 'on' : ''}" data-act="ctab" data-t="cards">カード</button>
           <button class="btn ${t === 'relics' ? 'on' : ''}" data-act="ctab" data-t="relics">レリック</button>
+          <button class="btn ${t === 'potions' ? 'on' : ''}" data-act="ctab" data-t="potions">薬・奥義</button>
           <button class="btn ${t === 'records' ? 'on' : ''}" data-act="ctab" data-t="records">記録</button>
         </div></div>
         <div class="scroll pad" style="padding-top:0">${body}</div>
