@@ -21,7 +21,7 @@
       let eh = e.hp + e.block * 0.6;
       // 毒・火傷の見込みダメージ
       if (e.st.poison) eh -= Math.min(e.hp, e.st.poison * Math.min(e.st.poison, 4) * 0.7);
-      if (e.st.burn) eh -= Math.min(e.hp, e.st.burn * 1.6);
+      if (e.st.burn) eh -= Math.min(e.hp, e.st.burn * 2.2);
       if (e.st.vuln) eh -= 3 * Math.min(2, e.st.vuln);
       if (e.st.weak) eh -= 1.5 * Math.min(2, e.st.weak);
       v -= Math.max(0, eh) * 1.0 + 10;

@@ -37,6 +37,7 @@
       if (src.st.weak) d = Math.floor(d * 0.75);
     }
     if (t && t.st.vuln) d = Math.floor(d * 1.5);
+    if (t && t.st.burn) d += t.st.burn; // 火傷：1ヒットごとに追加ダメージ
     return Math.max(0, d);
   };
   // src が null ならアタックでない（毒・棘・レリックなど）
@@ -223,11 +224,9 @@
       hpLoss(t, n);
       if (t.st.poison) { t.st.poison--; if (!t.st.poison) delete t.st.poison; }
     }
+    // 火傷はダメージを与えず、ターン開始時に半減するだけ（効果は被弾時の追加ダメージ）
     if (!t.dead && !FD.C.over && t.st.burn) {
-      const n = t.st.burn;
-      fx({ t: 'msg', tgt: tid(t), text: '火傷', col: '#ff7a2a' });
-      hpLoss(t, n);
-      if (t.st.burn) { t.st.burn = Math.floor(t.st.burn / 2); if (!t.st.burn) delete t.st.burn; }
+      t.st.burn = Math.floor(t.st.burn / 2); if (!t.st.burn) delete t.st.burn;
     }
   }
   // ブロックを無視するHP減少
@@ -327,7 +326,11 @@
     const C = FD.C;
     switch (name) {
       case 'bodyslam': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, p.block), true); break;
-      case 'detonate': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, (target.st.burn || 0) * n), true); break;
+      case 'detonate': if (target) {
+        const b = target.st.burn || 0;
+        FD.dealDamage(p, target, FD.calcAttack(p, target, b * n), true);
+        if (!target.dead && target.st.burn) { delete target.st.burn; fx({ t: 'msg', tgt: tid(target), text: '火傷が爆ぜた' }); }
+      } break;
       case 'catalyst': if (target && target.st.poison) FD.addSt(target, 'poison', target.st.poison); break;
       case 'inferno': FD.alive().forEach(e => { if (e.st.burn) FD.addSt(e, 'burn', e.st.burn); }); break;
       case 'finisher': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, n * C.attacksThisTurn), true); break;
