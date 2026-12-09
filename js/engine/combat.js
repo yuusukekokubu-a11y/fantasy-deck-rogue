@@ -197,6 +197,7 @@
     C.drawBonus1 += Math.max(0, innate.length - 5);
     C.enemies.forEach(chooseIntent);
     S.relics.forEach(id => FD.RELICS[id].combatStart && FD.RELICS[id].combatStart());
+    if (S.nextGaugeFull) { S.nextGaugeFull = false; FD.addGauge(FD.GAUGE_MAX); }
     FD.startPlayerTurn();
   };
 
@@ -472,6 +473,7 @@
         case 'apply': FD.applySt(p, a, b); break;
         case 'add': addCardTo(a, b, c || 'discard'); fx({ t: 'msg', tgt: 'p', text: `${CARDS[a].name}×${b}`, col: '#c0a0e0' }); break;
         case 'heal': e.hp = Math.min(e.maxHp, e.hp + a); fx({ t: 'heal', tgt: tid(e), n: a, hp: e.hp }); break;
+        case 'gaugeDrain': { const g = Math.min(p.gauge || 0, a); p.gauge = (p.gauge || 0) - g; fx({ t: 'msg', tgt: 'p', text: `奥義ゲージ-${g}`, col: '#c0a0e0' }); break; }
       }
     }
     if (e.dead || C.over) return;

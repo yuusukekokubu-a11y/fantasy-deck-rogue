@@ -8,7 +8,7 @@
   // 初期
   r('oath', '騎士の誓い', 'starter', '戦闘終了時、HPを7回復する。', { icon: 'heart', col: '#e84a5a', combatEnd: () => FD.healPlayer(7) });
   r('grimoire', '魔導書', 'starter', '1ターン目、エネルギー+1し、追加で2枚引く。', { icon: 'book', col: '#5a8cff', combatStart: () => { FD.C.drawBonus1 += 2; FD.C.energyBonus1 += 1; } });
-  r('rosary', '聖印のロザリオ', 'starter', '戦闘開始時、奥義ゲージ+4。', { icon: 'holy', col: '#fff0a0', combatStart: () => FD.addGauge(4) });
+  r('rosary', '聖印のロザリオ', 'starter', '戦闘開始時、奥義ゲージ+5。', { icon: 'holy', col: '#fff0a0', combatStart: () => FD.addGauge(5) });
   r('cloak', '影の外套', 'starter', '戦闘開始時、投げナイフを2枚手札に加える。', { icon: 'cloak', col: '#7060a0', combatStart: () => FD.addToHand('shiv', 2, false) });
 
   // 一般

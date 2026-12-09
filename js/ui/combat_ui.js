@@ -30,6 +30,7 @@
       if (f[0] === 'apply') parts.push(`あなたに${FD.STATUS[f[1]].n}${f[2]}`);
       if (f[0] === 'add') parts.push(`あなたの${f[3] === 'draw' ? '山札' : '捨て札'}に${FD.CARDS[f[1]].name}を${f[2]}枚`);
       if (f[0] === 'heal') parts.push(`HP${f[1]}回復`);
+      if (f[0] === 'gaugeDrain') parts.push(`あなたの奥義ゲージを${f[1]}減らす`);
     }
     return `次の行動「${m.n}」：${parts.join('、')}`;
   }
