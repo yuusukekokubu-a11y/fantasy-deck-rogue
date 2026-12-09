@@ -7,7 +7,7 @@
     vuln:     { n: '脆弱', c: '#e8a33a', icon: 'crack',  debuff: true, d: x => `受けるアタックダメージ1.5倍（残り${x}ターン）` },
     weak:     { n: '弱体', c: '#9b7de0', icon: 'down',   debuff: true, d: x => `与えるアタックダメージ0.75倍（残り${x}ターン）` },
     poison:   { n: '毒',   c: '#6ed14a', icon: 'drop',   debuff: true, d: x => `ターン開始時に${x}ダメージ、その後1減る` },
-    burn:     { n: '火傷', c: '#ff7a2a', icon: 'fire',   debuff: true, d: x => `ターン開始時に${x}ダメージ、その後半減` },
+    burn:     { n: '火傷', c: '#ff7a2a', icon: 'fire',   debuff: true, d: x => `アタックを受けるたび、1ヒットごとに追加で${x}ダメージ。ターン開始時に半減` },
     thorns:   { n: '棘',   c: '#b5c46a', icon: 'spike',  d: x => `アタックを受けると攻撃者に${x}ダメージ` },
     metal:    { n: '金属化', c: '#aab4c4', icon: 'shield', d: x => `ターン終了時にブロック+${x}` },
     ritual:   { n: '儀式', c: '#c04ae8', icon: 'eye',    d: x => `ターン終了時に筋力+${x}` },

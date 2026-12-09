@@ -21,7 +21,7 @@
       let eh = e.hp + e.block * 0.6;
       // 毒・火傷の見込みダメージ
       if (e.st.poison) eh -= Math.min(e.hp, e.st.poison * Math.min(e.st.poison, 4) * 0.7);
-      if (e.st.burn) eh -= Math.min(e.hp, e.st.burn * 1.6);
+      if (e.st.burn) eh -= Math.min(e.hp, e.st.burn * 2.2);
       if (e.st.vuln) eh -= 3 * Math.min(2, e.st.vuln);
       if (e.st.weak) eh -= 1.5 * Math.min(2, e.st.weak);
       v -= Math.max(0, eh) * 1.0 + 10;
@@ -64,11 +64,29 @@
   AI.playTurn = function () {
     let guard = 0;
     while (FD.C && !FD.C.over && FD.C.phase === 'player' && guard++ < 30) {
+      if (FD.canUlt()) { FD.useUlt(); continue; }
+      if (AI.usePotions()) continue;
       const ch = AI.chooseCard();
       if (!ch) break;
       FD.playCard(ch.i, ch.t);
     }
     if (FD.C && !FD.C.over) { FD.endPlayerTurn(); if (!FD.C.over) FD.runEnemyTurn(); }
+  };
+
+  // ポーション：エリート・ボス戦は惜しまず、通常戦はピンチの時だけ使う
+  AI.usePotions = function () {
+    const S = FD.S, C = FD.C;
+    if (!S.potions || !S.potions.length) return false;
+    const danger = S.hp < S.maxHp * 0.35;
+    if (C.kind === 'normal' && !danger) return false;
+    for (let i = 0; i < S.potions.length; i++) {
+      const d = FD.POTIONS[S.potions[i]];
+      if (d.id === 'heal' && S.hp > S.maxHp * 0.6) continue;
+      const alive = FD.alive(); if (!alive.length) return false;
+      const t = alive.reduce((a, b) => (a.hp < b.hp ? a : b));
+      if (FD.usePotion(i, C.enemies.indexOf(t))) return true;
+    }
+    return false;
   };
 
   // ===== 戦闘外の判断 =====
@@ -87,6 +105,7 @@
     const R = FD.S.reward;
     FD.takeGold();
     if (R.relic) FD.takeRewardRelic();
+    if (R.potion) FD.takeRewardPotion();
     if (!R.bossDone) FD.takeBossRelic(0);
     if (!R.cardsDone) {
       let bi = -1, bs = 3.5;
@@ -126,6 +145,7 @@
     const S = FD.S, sh = S.shop;
     if (!sh.removed && S.gold >= sh.removePrice) { FD.shopRemoveStart(); AI.doSelect(); }
     sh.relics.forEach((r, i) => { if (S.gold >= r.price) FD.buyRelic(i); });
+    (sh.potions || []).forEach((p, i) => { if (S.gold >= p.price + 60) FD.buyPotion(i); });
     sh.cards.map((c, i) => [AI.cardScore(c.id), i]).sort((a, b) => b[0] - a[0]).forEach(([s, i]) => { if (s >= 6 && S.gold >= sh.cards[i].price) FD.buyCard(i); });
     FD.leaveRoom();
   };

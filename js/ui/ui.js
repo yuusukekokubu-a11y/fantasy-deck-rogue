@@ -51,7 +51,7 @@
     const S = FD.S;
     const fl = S.pos ? (S.pos.r === 'boss' ? 'ボス' : (S.pos.r + 1) + '階') : '入口';
     return `<div class="topbar">
-      <span class="hp">♥${S.hp}/${S.maxHp}</span>
+      <span class="hp">♥${UI.disp && UI.disp.p ? UI.disp.p.hp : S.hp}/${S.maxHp}</span>
       <span class="gd">●${S.gold}</span>
       <span class="fl">第${S.act}幕 ${fl}</span>
       <span class="sp"></span>
@@ -61,7 +61,64 @@
   };
   UI.relicbar = function () {
     const S = FD.S;
-    return `<div class="relicbar">${S.relics.map(id => `<div class="relic" data-act="relicTip" data-id="${id}" data-free="1">${UI.icon(FD.RELICS[id].icon, 28, null)}</div>`).join('')}</div>`;
+    return `<div class="relicrow"><div class="relicbar">${S.relics.map(id => `<div class="relic" data-act="relicTip" data-id="${id}" data-free="1">${UI.icon(FD.RELICS[id].icon, 28, null)}</div>`).join('')}</div>${UI.potbar()}</div>`;
+  };
+  UI.potSel = -1;
+  UI.potbar = function () {
+    const S = FD.S, pots = S.potions || [], n = FD.potionSlots();
+    let h = '';
+    for (let i = 0; i < n; i++) {
+      const id = pots[i];
+      h += id ? `<div class="pot ${UI.potSel === i ? 'sel' : ''}" data-act="potTip" data-i="${i}">${UI.icon('flask', 26, FD.POTIONS[id].col)}</div>` : '<div class="pot empty"></div>';
+    }
+    return `<div class="potbar">${h}</div>`;
+  };
+  UI.act.potTip = d => {
+    const S = FD.S, i = +d.i, id = S.potions[i];
+    if (!id) return;
+    const p = FD.POTIONS[id];
+    FD.sfx('tap');
+    if (UI.potSel === i) { UI.potSel = -1; UI.render(); return; }
+    const can = FD.canUsePotion(i);
+    UI.mact.potUse = () => {
+      UI.closeModal();
+      const C = FD.C;
+      if (p.tgt === 'enemy' && C) {
+        const alive = FD.alive();
+        if (alive.length === 1) { UI.doPotion(i, C.enemies.indexOf(alive[0])); return; }
+        UI.sel = -1; UI.potSel = i; UI.render(); UI.toast('対象の敵をタップ');
+        return;
+      }
+      UI.doPotion(i, 0);
+    };
+    UI.mact.potDrop = () => { FD.discardPotion(i); UI.potSel = -1; UI.closeModal(); FD.sfx('tap'); UI.commit(); };
+    UI.modal(`<div class="tip">${UI.icon('flask', 48, p.col)}<div><div class="tn">${esc(p.name)}</div><div class="td">${esc(p.desc)}</div></div></div>
+      <div class="row" style="gap:8px;justify-content:center;margin-top:10px">
+        <button class="btn primary ${can ? '' : 'disabled'}" data-mact="potUse">${can ? '使う' : (FD.C ? '自分のターンに使える' : '戦闘中に使える')}</button>
+        <button class="btn small red" data-mact="potDrop">捨てる</button>
+      </div>`);
+  };
+  // ポーション使用（戦闘外は回復薬のみ）
+  UI.doPotion = async function (i, ti) {
+    const C = FD.C;
+    UI.potSel = -1;
+    if (!C) { if (FD.usePotion(i, ti)) FD.sfx('heal'); UI.commit(); return; }
+    if (UI.busy || !FD.canUsePotion(i)) return;
+    UI.busy = true; UI.sel = -1;
+    const snap = UI.snapshot();
+    if (!FD.usePotion(i, ti)) { UI.busy = false; UI.render(); return; }
+    const fx = C.fx.splice(0);
+    UI.prepDying(fx);
+    UI.disp = snap;
+    UI.render();
+    await UI.playFx(fx);
+    UI.disp = null;
+    UI.dying.clear();
+    if (FD.C !== C) return;
+    FD.saveRun();
+    if (C.over) { await UI.combatEnd(); return; }
+    UI.render();
+    UI.busy = false;
   };
 
   // ===== モーダル =====
@@ -224,6 +281,8 @@
 ・敵の頭上の表示が次の行動。剣のマークと数字は攻撃ダメージ
 ・ブロックはそのターンだけダメージを防ぐ
 ・使い終わったら「ターン終了」
+<b>奥義ゲージ</b>：カードを使うたび・攻撃でHPが減るたびにたまる。MAXでタップするとキャラ固有の奥義を発動（エネルギー不要）。
+<b>毒と火傷</b>：毒はターン開始時にダメージ。火傷は攻撃を受けるたび1ヒットごとに追加ダメージ（連続攻撃と好相性）。
 <b>成長</b>：戦闘の報酬でカードを増やし、休憩所で強化、商店で削除。
 <b>周回</b>：冒険が終わると名声を得て、新しいカード・レリック・キャラクターが解放される。
 敵・自分・レリックをタップすると説明が見られる。</div>`;

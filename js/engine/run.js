@@ -12,13 +12,13 @@
       hp: ch.hp, maxHp: ch.hp, gold: 99, deck: [], relics: [FD.STARTER_RELIC[charId]],
       act: 1, floor: 0, map: null, pos: null, screen: 'map', combat: null,
       reward: null, shop: null, event: null, treasure: null, select: null,
-      removeCount: 0, actFights: 0, lastEnc: null, phoenixUsed: false,
+      potions: [], potionChance: 0.4, removeCount: 0, actFights: 0, lastEnc: null, phoenixUsed: false,
       seenEvents: [], log: [], visited: [],
       stats: { kills: 0, elites: 0, bosses: 0, dmg: 0, cards: 0, floors: 0, gold: 0 },
     };
     FD.C = null;
     FD.STARTER_DECK[charId].forEach(id => S.deck.push({ id, up: 0, uid: FD.uid() }));
-    if (S.asc >= 5) S.deck.push({ id: 'c_bind', up: 0, uid: FD.uid() });
+    if (S.asc >= 5) { S.deck.push({ id: 'c_bind', up: 0, uid: FD.uid() }); S.maxHp -= 5; S.hp -= 5; }
     S.relicPool = FD.shuffle(Object.keys(FD.RELICS).filter(id => {
       const r = FD.RELICS[id];
       return r.tier !== 'starter' && r.tier !== 'boss' && r.lock <= FD.M.rank;
@@ -194,7 +194,14 @@
       relic: kind === 'elite' || S.eliteEvent ? FD.takeRelic() : null, relicTaken: false,
       boss: kind === 'boss' ? FD.shuffle(Object.keys(FD.RELICS).filter(id => FD.RELICS[id].tier === 'boss' && !S.relics.includes(id))).slice(0, 3) : null,
       bossDone: kind !== 'boss',
+      potion: null, potionTaken: false,
     };
+    // ポーション：通常戦は可変確率（初期40%）、エリートは60%、ボスはなし
+    if (S.potionChance === undefined) S.potionChance = 0.4;
+    const pc = kind === 'normal' ? S.potionChance : kind === 'elite' ? 0.6 : 0;
+    if (FD.R() < pc) S.reward.potion = FD.randPotion();
+    // 出なかった時は次回の確率を上げる（運の偏りを抑える）
+    if (kind === 'normal') S.potionChance = S.reward.potion ? Math.max(0.2, S.potionChance - 0.1) : Math.min(0.8, S.potionChance + 0.1);
     S.eliteEvent = false;
     S.screen = 'reward';
     FD.saveRun();
@@ -205,6 +212,7 @@
     if (i >= 0) { const c = R.cards[i]; FD.addCardToDeck(c.id, c.up); }
     R.cardsDone = true;
   };
+  FD.takeRewardPotion = function () { const R = FD.S.reward; if (!R.potion || R.potionTaken) return false; if (!FD.gainPotion(R.potion)) return false; R.potionTaken = true; return true; };
   FD.takeRewardRelic = function () { const R = FD.S.reward; if (R.relicTaken || !R.relic) return; FD.gainRelic(R.relic); R.relicTaken = true; };
   FD.takeBossRelic = function (i) { const R = FD.S.reward; if (R.bossDone) return; if (i >= 0) FD.gainRelic(R.boss[i]); R.bossDone = true; };
   FD.leaveReward = function () {
@@ -289,7 +297,9 @@
       const id = FD.takeRelic(i === 2 ? 'uncommon' : null);
       if (id) relics.push({ id, price: price({ common: 150, uncommon: 210, rare: 270 }[FD.RELICS[id].tier]), sold: false });
     }
-    S.shop = { cards, relics, removePrice: Math.round((75 + 25 * S.removeCount) * (1 - FD.relicSum('shopDiscount'))), removed: false };
+    const potions = [];
+    for (let i = 0; i < 3; i++) { const id = FD.randPotion(); potions.push({ id, price: price(FD.POTION_PRICE[FD.POTIONS[id].rar]), sold: false }); }
+    S.shop = { cards, relics, potions, removePrice: Math.round((75 + 25 * S.removeCount) * (1 - FD.relicSum('shopDiscount'))), removed: false };
   }
   FD.buyCard = function (i) {
     const S = FD.S, it = S.shop.cards[i];
@@ -300,6 +310,12 @@
     const S = FD.S, it = S.shop.relics[i];
     if (!it || it.sold || S.gold < it.price) return false;
     S.gold -= it.price; it.sold = true; FD.gainRelic(it.id); return true;
+  };
+  FD.buyPotion = function (i) {
+    const S = FD.S, it = S.shop.potions && S.shop.potions[i];
+    if (!it || it.sold || S.gold < it.price) return false;
+    if (!FD.gainPotion(it.id)) return false;
+    S.gold -= it.price; it.sold = true; return true;
   };
   FD.shopRemoveStart = function () {
     const S = FD.S;

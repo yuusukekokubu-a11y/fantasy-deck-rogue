@@ -34,15 +34,39 @@
     return `次の行動「${m.n}」：${parts.join('、')}`;
   }
 
-  function unitBars(u, hp, maxHp) {
+  // 演出中は「演出前のHP・ブロック」を表示し、ダメージ数字と同時に減らす
+  UI.disp = null;
+  function barsHtml(hp, maxHp, block, danger) {
     const pct = Math.max(0, Math.min(100, hp / maxHp * 100));
-    const poisoned = (u.st.poison || 0) + (u.st.burn || 0) >= hp && hp > 0;
     return `<div class="bars">
-      ${u.block > 0 ? `<div class="blk">${u.block}</div>` : ''}
-      <div class="hpbar ${u.block > 0 ? 'hasblock' : ''}"><div class="fill ${poisoned ? 'poison' : ''}" style="width:${pct}%"></div><span>${hp}/${maxHp}</span></div>
-    </div>
-    <div class="sts">${UI.stsHtml(u.st)}</div>`;
+      ${block > 0 ? `<div class="blk">${block}</div>` : ''}
+      <div class="hpbar ${block > 0 ? 'hasblock' : ''}"><div class="fill ${danger ? 'poison' : ''}" style="width:${pct}%"></div><span>${hp}/${maxHp}</span></div>
+    </div>`;
   }
+  function unitBars(u, hp, maxHp, key) {
+    let block = u.block;
+    if (UI.disp && UI.disp[key]) { hp = UI.disp[key].hp; block = UI.disp[key].block; }
+    const danger = (u.st.poison || 0) >= hp && hp > 0;
+    return barsHtml(hp, maxHp, block, danger) + `<div class="sts">${UI.stsHtml(u.st)}</div>`;
+  }
+  UI.snapshot = function () {
+    const C = FD.C, d = { p: { hp: FD.S.hp, block: C.player.block } };
+    C.enemies.forEach((e, i) => { d[i] = { hp: e.hp, block: e.block }; });
+    return d;
+  };
+  // 1体ぶんのバーだけ書き換える
+  UI.setBar = function (key, hp, block) {
+    if (!UI.disp) return;
+    const cur = UI.disp[key] || (UI.disp[key] = { hp: 0, block: 0 });
+    if (hp !== undefined && hp !== null) cur.hp = hp;
+    if (block !== undefined && block !== null) cur.block = block;
+    const node = document.getElementById(key === 'p' ? 'up' : 'u' + key);
+    if (!node) return;
+    const bars = node.querySelector('.bars');
+    const maxHp = key === 'p' ? FD.S.maxHp : FD.C.enemies[key] && FD.C.enemies[key].maxHp;
+    if (bars && maxHp) bars.outerHTML = barsHtml(cur.hp, maxHp, cur.block, false);
+    if (key === 'p') { const t = document.querySelector('.topbar .hp'); if (t) t.textContent = `♥${cur.hp}/${FD.S.maxHp}`; }
+  };
 
   UI.screens.combat = {
     after() {
@@ -57,7 +81,8 @@
       const W = Math.min(430, document.getElementById('app').clientWidth || 390);
       const n = C.enemies.length;
       const selCard = UI.sel >= 0 ? C.hand[UI.sel] : null;
-      const targeting = selCard && FD.needsTarget(selCard) && FD.canPlay(UI.sel).ok;
+      const potTgt = UI.potSel >= 0 && S.potions && S.potions[UI.potSel] ? FD.POTIONS[S.potions[UI.potSel]] : null;
+      const targeting = (selCard && FD.needsTarget(selCard) && FD.canPlay(UI.sel).ok) || (potTgt && potTgt.tgt === 'enemy');
       const enemies = C.enemies.map((e, i) => {
         const d = FD.ENEMIES[e.id];
         const sz = Math.min(Math.round(100 * (d.scale || 1)), Math.floor((W - 10) / n) - 6, 170);
@@ -67,7 +92,7 @@
         return `<div class="${cls.join(' ')}" id="u${i}" data-act="tapEnemy" data-i="${i}" style="--sz:${sz}px">
           ${e.dead ? '<div class="intent"></div>' : intentHtml(e)}
           ${UI.enemySpr(e, null, 'body')}
-          ${unitBars(e, e.hp, e.maxHp)}
+          ${unitBars(e, e.hp, e.maxHp, i)}
           <div class="ename">${esc(e.name)}</div>
         </div>`;
       }).join('');
@@ -78,13 +103,15 @@
       const incHtml = inc > 0 && C.phase === 'player' ? `<div class="incoming ${net === 0 ? 'safe' : ''}">${net === 0 ? `敵の攻撃${inc}を防げる` : `被ダメ予測 ${net}`}</div>` : '';
       const player = `<div class="unit player" id="up" data-act="tapPlayer">
         ${UI.spr(FD.CHARS[S.char].spr, null, { cls: 'body' })}
-        ${unitBars(p, S.hp, S.maxHp)}
+        ${unitBars(p, S.hp, S.maxHp, 'p')}
         ${incHtml}
       </div>`;
 
       // 情報欄
       let info;
-      if (selCard) {
+      if (potTgt) {
+        info = `<div><b>${esc(potTgt.name)}</b>　${esc(potTgt.desc)}<br><b>▶ 対象の敵をタップ</b>（ポーションをもう一度タップでやめる）</div>`;
+      } else if (selCard) {
         const chk = FD.canPlay(UI.sel);
         const d = FD.cardDef(selCard);
         let hint = '';
@@ -124,6 +151,7 @@
           <div class="energy ${C.energy === 0 ? 'zero' : ''}" id="energy">${C.energy}/${3 + FD.relicSum('energy') + (p.st.mana || 0)}</div>
           <div class="pile" data-act="viewDraw" data-free="1">山札<b>${C.draw.length}</b></div>
           <div class="pile" data-act="viewDiscard" data-free="1">捨て札<b>${C.discard.length}</b></div>
+          ${(() => { const g = p.gauge || 0, full = g >= FD.GAUGE_MAX; return `<div class="ult ${full ? 'full' : ''}" id="ultbtn" data-act="ultInfo" style="--g:${g / FD.GAUGE_MAX * 100}%"><span>奥義</span><b>${full ? 'MAX' : g + '/' + FD.GAUGE_MAX}</b></div>`; })()}
           <span class="sp"></span>
           <button class="btn endturn ${!anyPlayable && C.phase === 'player' ? 'flash' : ''} ${C.phase !== 'player' ? 'disabled' : ''}" data-act="endTurn">${C.phase === 'player' ? 'ターン終了' : '敵のターン'}</button>
         </div>
@@ -149,12 +177,13 @@
       return;
     }
     FD.sfx('tap');
-    UI.sel = i;
+    UI.sel = i; UI.potSel = -1;
     UI.render();
   };
   A.tapEnemy = d => {
     const C = FD.C, i = +d.i, e = C.enemies[i];
     if (!e || e.dead) return;
+    if (UI.potSel >= 0 && C.phase === 'player') { UI.doPotion(UI.potSel, i); return; }
     if (UI.sel >= 0 && C.hand[UI.sel] && FD.needsTarget(C.hand[UI.sel]) && FD.canPlay(UI.sel).ok && C.phase === 'player') {
       UI.doPlay(UI.sel, i);
       return;
@@ -174,6 +203,34 @@
   A.viewDiscard = () => {
     const C = FD.C;
     UI.modal(`<h3>捨て札（${C.discard.length}枚）</h3>` + UI.deckListHtml(C.discard) + (C.exhaust.length ? `<h3>廃棄（${C.exhaust.length}枚）</h3>` + UI.deckListHtml(C.exhaust) : ''));
+  };
+  A.ultInfo = () => {
+    const u = FD.ULTS[FD.S.char], C = FD.C;
+    const can = FD.canUlt();
+    FD.sfx('tap');
+    UI.mact.ultGo = () => { UI.closeModal(); UI.doUlt(); };
+    UI.modal(`<h3 style="color:var(--gold)">奥義「${esc(u.name)}」</h3><p class="evtext">${esc(u.desc)}</p>
+      <p class="dim" style="font-size:12px">カードを使うたび・攻撃でダメージを受けるたびにゲージが1溜まる（最大${FD.GAUGE_MAX}）。満タンでエネルギーを使わずに発動できる。ゲージは戦闘ごとにリセット。</p>
+      <button class="btn primary ${can ? '' : 'disabled'}" data-mact="ultGo">${can ? '発動する' : `ゲージ ${C.player.gauge || 0}/${FD.GAUGE_MAX}`}</button>`);
+  };
+  UI.doUlt = async function () {
+    const C = FD.C;
+    if (!FD.canUlt() || UI.busy) return;
+    UI.busy = true; UI.sel = -1;
+    const snap = UI.snapshot();
+    FD.useUlt();
+    const fx = C.fx.splice(0);
+    UI.prepDying(fx);
+    UI.disp = snap;
+    UI.render();
+    await UI.playFx(fx);
+    UI.disp = null;
+    UI.dying.clear();
+    if (stale(C)) return;
+    FD.saveRun();
+    if (C.over) { await UI.combatEnd(); return; }
+    UI.render();
+    UI.busy = false;
   };
   A.endTurn = () => {
     const C = FD.C;
@@ -201,10 +258,11 @@
             FD.sfx(f.n >= 15 ? 'bighit' : 'hit');
           }
           if (f.blocked > 0) { UI.floatAt(node, 'ブロック' + f.blocked, 'blocked', -20); if (f.n === 0) FD.sfx('blocked'); }
+          UI.setBar(f.tgt, f.hp, f.block);
           await UI.wait(110);
           break;
-        case 'block': if (f.n > 0) { UI.floatAt(node, '+' + f.n, 'blk'); FD.sfx('block'); await UI.wait(80); } break;
-        case 'heal': if (f.n > 0) { UI.floatAt(node, '+' + f.n, 'heal'); FD.sfx('heal'); await UI.wait(80); } break;
+        case 'block': UI.setBar(f.tgt, null, f.block); if (f.n > 0) { UI.floatAt(node, '+' + f.n, 'blk'); FD.sfx('block'); await UI.wait(80); } break;
+        case 'heal': UI.setBar(f.tgt, f.hp, null); if (f.n > 0) { UI.floatAt(node, '+' + f.n, 'heal'); FD.sfx('heal'); await UI.wait(80); } break;
         case 'st': {
           const def = FD.STATUS[f.st];
           if (!def || f.st === 'phase2') break;
@@ -217,6 +275,8 @@
         case 'msg': UI.floatAt(node, f.text, 'msg', -40); if (f.big) { UI.banner(f.text); await UI.wait(700); } await UI.wait(80); break;
         case 'eact': pulse(node, 'lunge'); UI.floatAt(node, f.name, 'msg', -60); await UI.wait(220); break;
         case 'die': FD.sfx('die'); await UI.wait(150); break;
+        case 'ult': UI.banner('奥義「' + f.name + '」', 'ultb'); FD.sfx('ult'); pulse(document.getElementById('up'), 'lunge'); await UI.wait(650); break;
+        case 'potion': UI.floatAt(document.getElementById('up'), f.name, 'msg'); FD.sfx('heal'); await UI.wait(250); break;
         case 'gold': UI.floatAt(document.getElementById('energy'), '金貨+' + f.n, 'msg'); FD.sfx('coin'); break;
         case 'energy': UI.floatAt(document.getElementById('energy'), '+' + f.n, 'msg'); break;
       }
@@ -229,12 +289,15 @@
     UI.busy = true; UI.sel = -1;
     FD.sfx('card');
     UI.flyCard(document.querySelector(`.hand .card[data-i="${i}"]`), FD.needsTarget(C.hand[i]) ? document.getElementById('u' + t) : null);
+    const snap = UI.snapshot();
     if (!FD.playCard(i, t)) { UI.busy = false; UI.render(); return; }
     const fx = C.fx.splice(0);
     UI.prepDying(fx);
+    UI.disp = snap;
     UI.render();
     if (d.type === 'attack') pulse(document.getElementById('up'), 'lunge');
     await UI.playFx(fx);
+    UI.disp = null;
     UI.dying.clear();
     if (stale(C)) return;
     FD.saveRun();
@@ -259,10 +322,13 @@
   UI.endTurn = async function () {
     const C = FD.C;
     UI.busy = true; UI.sel = -1;
+    const snap = UI.snapshot();
     FD.endPlayerTurn();
     const fx = C.fx.splice(0);
+    UI.disp = snap;
     UI.render();
     await UI.playFx(fx);
+    UI.disp = null;
     if (stale(C)) return;
     FD.saveRun();
     if (C.over) { await UI.combatEnd(); return; }
@@ -276,11 +342,14 @@
     while (C.phase === 'enemy' && !C.over && guard++ < 20) {
       await UI.wait(260);
       if (stale(C)) return;
+      const snap = UI.snapshot();
       FD.enemyStep();
       const fx = C.fx.splice(0);
       UI.prepDying(fx);
+      UI.disp = snap;
       UI.render();
       await UI.playFx(fx);
+      UI.disp = null;
       UI.dying.clear();
       if (stale(C)) return;
       FD.saveRun();

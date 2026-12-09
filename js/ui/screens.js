@@ -5,7 +5,7 @@
 
   const NODE_ICON = { fight: ['swords'], elite: ['skull', '#ff6060'], event: ['quest'], shop: ['coin'], rest: ['fire'], treasure: ['chest'], boss: ['crown'] };
   const NODE_JP = { fight: '戦闘', elite: 'エリート', event: 'イベント', shop: '商店', rest: '休憩', treasure: '宝箱', boss: 'ボス' };
-  const ASC_DESC = ['通常の難易度', 'エリートのHP+20%', '通常の敵のHP+10%・攻撃+1', '休憩所の回復量が25%に', 'ボスのHP+15%', '初期デッキに呪縛が入る'];
+  const ASC_DESC = ['通常の難易度', 'エリートのHP+20%', '通常の敵のHP+10%・攻撃+1', '休憩所の回復量25%・ポーション枠-1', 'ボスのHP+15%・攻撃+2', '呪縛入りデッキ・最大HP-5・エリートの攻撃+2'];
 
   // ===== タイトル =====
   SC.title = {
@@ -232,6 +232,8 @@
       let items = '';
       if (R.gold) items += `<div class="panel ritem ${R.goldTaken ? 'done' : ''}" data-act="rGold">${UI.icon('coin', 36)}<div><div class="rt gold">金貨 ${R.gold}</div><div class="rd">${R.goldTaken ? '受け取った' : 'タップで受け取る'}</div></div></div>`;
       if (R.relic) items += `<div class="panel ritem ${R.relicTaken ? 'done' : ''}" data-act="rRelic">${UI.icon(FD.RELICS[R.relic].icon, 36)}<div><div class="rt">${esc(FD.RELICS[R.relic].name)}</div><div class="rd">${esc(FD.RELICS[R.relic].desc)}</div></div></div>`;
+      if (R.potion) { const pd = FD.POTIONS[R.potion], full = !R.potionTaken && (S.potions || []).length >= FD.potionSlots();
+        items += `<div class="panel ritem ${R.potionTaken ? 'done' : ''}" data-act="rPotion">${UI.icon('flask', 36, pd.col)}<div><div class="rt">${esc(pd.name)}</div><div class="rd">${R.potionTaken ? '受け取った' : full ? '<span style="color:#ff8080">所持枠がいっぱい（上のポーションをタップで捨てられる）</span>' : esc(pd.desc)}</div></div></div>`; }
       if (R.boss) items += `<div class="panel ritem ${R.bossDone ? 'done' : ''}" data-act="rBoss">${UI.icon('crown', 36)}<div><div class="rt gold">ボスレリックを選ぶ</div><div class="rd">${R.bossDone ? '選択済み' : '3つから1つ'}</div></div></div>`;
       if (R.cards.length) items += `<div class="panel ritem ${R.cardsDone ? 'done' : ''}" data-act="rCards">${UI.icon('book', 36)}<div><div class="rt">カードを1枚選ぶ</div><div class="rd">${R.cardsDone ? '選択済み' : `${R.cards.length}枚の候補から`}</div></div></div>`;
       const title = R.kind === 'boss' ? 'ボス撃破！' : R.kind === 'elite' ? 'エリート撃破！' : '勝利！';
@@ -243,6 +245,7 @@
     },
   };
   A.rGold = () => { FD.takeGold(); FD.sfx('coin'); UI.commit(); };
+  A.rPotion = () => { if (FD.takeRewardPotion()) { FD.sfx('buff'); UI.commit(); } else { FD.sfx('debuff'); UI.toast('ポーションの所持枠がいっぱい'); } };
   A.rRelic = () => { FD.takeRewardRelic(); FD.sfx('buff'); UI.commit(); };
   A.rCards = () => { UI.rewardCardSel = -1; UI.cardPick(); };
   UI.cardPick = function () {
@@ -343,6 +346,7 @@
         <div class="row" style="align-items:flex-end">${UI.spr('merchant', 80)}<div class="panel" style="flex:1">「いらっしゃい！ 良い品が揃ってるよ」</div></div>
         <h3>カード</h3><div class="cardgrid">${cards}</div>
         <h3>レリック</h3>${relics}
+        ${sh.potions ? `<h3>ポーション</h3>${sh.potions.map((it, i) => `<div class="panel ritem ${it.sold ? 'sold' : ''}" data-act="shopPotion" data-i="${i}">${UI.icon('flask', 36, FD.POTIONS[it.id].col)}<div style="flex:1"><div class="rt">${esc(FD.POTIONS[it.id].name)}</div><div class="rd">${esc(FD.POTIONS[it.id].desc)}</div></div><div class="price ${S.gold < it.price ? 'no' : ''}">●${it.price}</div></div>`).join('')}` : ''}
         <h3>サービス</h3>
         <div class="panel ritem ${sh.removed ? 'sold' : ''}" data-act="shopRemove">${UI.icon('fire', 36)}<div style="flex:1"><div class="rt">カード削除</div><div class="rd">デッキからカードを1枚取り除く</div></div><div class="price ${S.gold < sh.removePrice ? 'no' : ''}">●${sh.removePrice}</div></div>
         <button class="btn primary" data-act="leaveRoom">店を出る</button>
@@ -362,6 +366,13 @@
     FD.sfx('tap');
     UI.mact.buy = () => { if (FD.buyRelic(+d.i)) { FD.sfx('coin'); UI.closeModal(); UI.commit(); } };
     UI.modal(`${UI.relicTipHtml(it.id)}<button class="btn primary ${S.gold < it.price ? 'disabled' : ''}" data-mact="buy">●${it.price} で買う</button>${S.gold < it.price ? '<p class="center dim">金貨が足りない</p>' : ''}`);
+  };
+  A.shopPotion = d => {
+    const S = FD.S, it = S.shop.potions[+d.i];
+    if (!it || it.sold) return;
+    if (S.gold < it.price) { FD.sfx('debuff'); UI.toast('金貨が足りない'); return; }
+    if ((S.potions || []).length >= FD.potionSlots()) { FD.sfx('debuff'); UI.toast('ポーションの所持枠がいっぱい'); return; }
+    if (FD.buyPotion(+d.i)) { FD.sfx('coin'); UI.commit(); }
   };
   A.shopRemove = () => {
     if (!FD.shopRemoveStart()) { UI.toast('金貨が足りない'); return; }

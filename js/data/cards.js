@@ -40,14 +40,14 @@
   // ===== 魔導士 =====
   c('m_bolt', '魔弾', 'mage', A, 'starter', 1, E, [['dmg', 6]], { fx: [['dmg', 9]] }, { art: 'orb' });
   c('m_ward', '結界', 'mage', S, 'starter', 1, N, [['block', 5]], { fx: [['block', 8]] }, { art: 'ward' });
-  c('m_fireball', '火炎弾', 'mage', A, 'starter', 1, E, [['dmg', 4], ['apply', 'burn', 4]], { fx: [['dmg', 6], ['apply', 'burn', 6]] }, { art: 'fire' });
+  c('m_fireball', '火炎弾', 'mage', A, 'starter', 1, E, [['apply', 'burn', 3], ['dmg', 4]], { fx: [['apply', 'burn', 4], ['dmg', 6]] }, { art: 'fire' });
   c('m_think', '思索', 'mage', S, 'starter', 1, N, [['draw', 2]], { cost: 0 }, { art: 'book' });
   c('m_chain', '連鎖雷', 'mage', A, 'common', 1, RND, [['dmg', 4, 3]], { fx: [['dmg', 5, 3]] }, { art: 'bolt' });
   c('m_iceshield', '氷の盾', 'mage', S, 'common', 1, E, [['block', 7], ['apply', 'weak', 1]], { fx: [['block', 10], ['apply', 'weak', 1]] }, { art: 'ice' });
-  c('m_firestorm', '炎の嵐', 'mage', A, 'common', 2, ALL, [['dmg', 8], ['apply', 'burn', 3]], { fx: [['dmg', 11], ['apply', 'burn', 4]] }, { art: 'fire' });
+  c('m_firestorm', '炎の嵐', 'mage', A, 'common', 2, ALL, [['apply', 'burn', 2], ['dmg', 7]], { fx: [['apply', 'burn', 3], ['dmg', 9]] }, { art: 'fire' });
   c('m_frost', '霜の吐息', 'mage', S, 'common', 1, ALL, [['apply', 'weak', 2]], { fx: [['apply', 'weak', 3]] }, { art: 'ice' });
   c('m_mana', 'マナ転換', 'mage', S, 'common', 0, N, [['energy', 1], ['draw', 1]], { fx: [['energy', 2], ['draw', 1]] }, { art: 'orb', exhaust: true });
-  c('m_firearrow', '火矢', 'mage', A, 'common', 0, E, [['dmg', 3], ['apply', 'burn', 2]], { fx: [['dmg', 5], ['apply', 'burn', 3]] }, { art: 'arrow' });
+  c('m_firearrow', '火矢', 'mage', A, 'common', 0, E, [['dmg', 3], ['apply', 'burn', 3]], { fx: [['dmg', 4], ['apply', 'burn', 5]] }, { art: 'arrow' });
   c('m_missile', '魔法の矢', 'mage', A, 'common', 1, E, [['dmg', 7], ['draw', 1]], { fx: [['dmg', 10], ['draw', 1]] }, { art: 'arrow' });
   c('m_firepow', '炎の加護', 'mage', P, 'uncommon', 1, N, [['self', 'firePow', 2]], { fx: [['self', 'firePow', 3]] }, { art: 'fire' });
   c('m_detonate', '起爆', 'mage', A, 'uncommon', 1, E, [['special', 'detonate', 2]], { fx: [['special', 'detonate', 3]] }, { art: 'boom' });
@@ -60,8 +60,9 @@
   c('m_inferno', '業火', 'mage', S, 'rare', 1, ALL, [['special', 'inferno']], { cost: 0 }, { art: 'boom', exhaust: true });
   c('m_sand', '時の砂', 'mage', S, 'rare', 0, N, [['energy', 2], ['draw', 2]], { fx: [['energy', 3], ['draw', 2]] }, { art: 'hourglass', exhaust: true, lock: 5 });
 
+  c('m_ignite', '着火', 'mage', S, 'common', 0, E, [['apply', 'burn', 4]], { fx: [['apply', 'burn', 6]] }, { art: 'fire' });
   c('m_blizzard', '吹雪', 'mage', A, 'common', 2, ALL, [['dmg', 7], ['apply', 'weak', 1]], { fx: [['dmg', 10], ['apply', 'weak', 1]] }, { art: 'ice', lock: 2 });
-  c('m_pyre', '火葬', 'mage', A, 'uncommon', 1, E, [['dmg', 8], ['apply', 'burn', 8]], { fx: [['dmg', 10], ['apply', 'burn', 11]] }, { art: 'fire', exhaust: true, lock: 4 });
+  c('m_pyre', '火葬', 'mage', A, 'uncommon', 1, E, [['apply', 'burn', 6], ['dmg', 6]], { fx: [['apply', 'burn', 8], ['dmg', 8]] }, { art: 'fire', exhaust: true, lock: 4 });
 
   // ===== 盗賊 =====
   c('r_stab', '短剣', 'rogue', A, 'starter', 1, E, [['dmg', 6]], { fx: [['dmg', 9]] }, { art: 'dagger' });
@@ -158,7 +159,7 @@
         case 'gold': parts.push(`金貨+${a}。`); break;
         case 'special':
           if (a === 'bodyslam') parts.push('現在のブロック値ぶんのダメージ。');
-          else if (a === 'detonate') parts.push(`対象の火傷×${b}のダメージ。`);
+          else if (a === 'detonate') parts.push(`対象の火傷×${b}のダメージを与え、火傷を消す。`);
           else if (a === 'catalyst') parts.push('対象の毒を2倍にする。');
           else if (a === 'inferno') parts.push('敵全体の火傷を2倍にする。');
           else if (a === 'finisher') parts.push(`このターン使ったアタック1枚につき${b}ダメージ。`);

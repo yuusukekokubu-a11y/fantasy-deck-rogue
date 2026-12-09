@@ -465,6 +465,7 @@
   ic('hourglass', { a: '#a07040', b: '#f0d080' }, ['aaaaaaaaa.', '.abbbbba..', '..abbba...', '...aba....', '....a.....', '...a.a....', '..a.b.a...', '.abbbbba..', 'aaaaaaaaa.', '..........']);
   ic('dagger', { a: '#dde4f0', b: '#6a4a2a', c: '#c0a040' }, ['..........', '.......aa.', '......aaa.', '.....aaa..', '....aaa...', '..c.aa....', '...cc.....', '..bcc.....', '.bb..c....', '..........']);
   ic('cloud', { a: '#4a8a3a', b: '#8ad16a', c: '#6ed14a' }, ['..........', '...aaa....', '..abbba...', '.abbbbbaa.', 'abbbbbbbba', 'abbbbbbbba', '.aaaaaaaa.', '..c..c..c.', '.c..c..c..', '..........']);
+  ic('flask', { a: '#6ed14a', b: '#c0c8d8', c: '#ffffff', d: '#8a5a2a' }, ['...dd.....', '...bb.....', '...bb.....', '..b..b....', '.baaaab...', 'bacaaaab..', 'baaaaaab..', 'baaaaaab..', '.baaaab...', '..bbbb....']);
   ic('potion', { a: '#c0c8d8', b: '#6ed14a', c: '#ffffff' }, ['...aaa....', '....a.....', '...a.a....', '..a...a...', '.abbbbba..', '.abcbbba..', '.abbbbba..', '..abbba...', '...aaa....', '..........']);
   ic('coin', { a: '#a07010', b: '#f0c030', c: '#fff0a0' }, ['..aaaaa...', '.abbbbba..', 'abbcbbbba.', 'abcbbbbba.', 'abcbbbbba.', 'abbbbbbba.', '.abbbbba..', '..aaaaa...', '..........', '..........']);
   ic('crown', { a: '#f0c030', b: '#e03040', c: '#60c0ff' }, ['..........', '..........', 'a...a...a.', 'aa.aca.aa.', 'aaaaaaaaa.', 'abaabaaba.', 'aaaaaaaaa.', '..........', '..........', '..........']);

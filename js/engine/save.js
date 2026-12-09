@@ -46,6 +46,10 @@
     let s = null;
     try { s = JSON.parse(store.get(RUN_KEY)); } catch (e) { s = null; }
     if (!s || s.ver !== 1) return null;
+    // 旧版のセーブに無い項目を補う
+    if (!s.potions) s.potions = [];
+    if (s.potionChance === undefined) s.potionChance = 0.4;
+    if (s.combat && s.combat.player && s.combat.player.gauge === undefined) s.combat.player.gauge = 0;
     FD.S = s; FD.C = s.combat || null;
     return s;
   };

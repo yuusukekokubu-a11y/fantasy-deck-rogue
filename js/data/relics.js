@@ -24,6 +24,7 @@
     turnEnd: () => { if (P().block === 0) P().block += 6; } });
 
   r('horn', '角笛', 'common', '戦闘開始時、敵全体に弱体1。', { icon: 'bell', col: '#c0a070', lock: 1, combatStart: () => FD.C.enemies.forEach(e => FD.applySt(e, 'weak', 1)) });
+  r('headband', '闘魂の鉢巻', 'common', '戦闘開始時、奥義ゲージ+6。', { icon: 'star', col: '#ff8040', combatStart: () => FD.addGauge(6) });
   r('lantern', 'ランタン', 'common', '1ターン目、エネルギー+1。', { icon: 'fire', col: '#ffc040', lock: 3, combatStart: () => { FD.C.energyBonus1 += 1; } });
   r('whetstone', '砥石', 'common', '拾った時、ランダムなアタック2枚を強化。', { icon: 'sword', col: '#c0c0c0', lock: 5,
     pickup: () => FD.shuffle(FD.S.deck.filter(c => FD.canUpgrade(c) && FD.CARDS[c.id].type === 'attack')).slice(0, 2).forEach(c => { c.up = 1; }) });
@@ -31,6 +32,8 @@
     pickup: () => FD.shuffle(FD.S.deck.filter(c => FD.canUpgrade(c) && FD.CARDS[c.id].type === 'skill')).slice(0, 2).forEach(c => { c.up = 1; }) });
 
   // 希少
+  r('belt', '薬師の帯', 'common', 'ポーションの所持枠+2。拾った時、ランダムなポーションを1つ得る。', { icon: 'bag', col: '#c0a060', potionSlots: 2, pickup: () => FD.gainPotion(FD.randPotion()) });
+  r('alembic', '錬金釜', 'uncommon', 'ポーションを使うたび、奥義ゲージ+3。', { icon: 'potion', col: '#d080ff', lock: 2 });
   r('fang', '吸血の牙', 'uncommon', '敵を倒すたび、HPを3回復する。', { icon: 'fang', col: '#f0f0f0', kill: () => FD.healPlayer(3) });
   r('thunderring', '雷鳴の指輪', 'uncommon', 'カードを7枚使うたび、敵全体に8ダメージ。', { icon: 'ring', col: '#f0e040', lock: 1,
     cardPlayed: () => { FD.C.ringCount = (FD.C.ringCount || 0) + 1; if (FD.C.ringCount % 7 === 0) FD.C.enemies.forEach(e => { if (!e.dead) FD.dealDamage(null, e, 8, false); }); } });

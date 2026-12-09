@@ -84,10 +84,15 @@ h2 { font-size: 20px; text-shadow: 2px 2px 0 var(--line); }
   background: var(--panel2); border: 0; padding: 5px 8px; font-size: 12px; font-weight: bold;
   box-shadow: inset 0 -2px 0 rgba(0,0,0,.35), 0 0 0 2px var(--line); cursor: pointer;
 }
+.relicrow { display: flex; background: #140e26; border-bottom: 2px solid var(--line); flex-shrink: 0; }
 .relicbar {
-  display: flex; gap: 2px; padding: 3px 6px; background: #140e26; border-bottom: 2px solid var(--line);
-  overflow-x: auto; flex-shrink: 0; min-height: 34px; scrollbar-width: none;
+  display: flex; gap: 2px; padding: 3px 6px; flex: 1; min-width: 0;
+  overflow-x: auto; min-height: 34px; scrollbar-width: none;
 }
+.potbar { display: flex; gap: 3px; padding: 3px 6px 3px 8px; border-left: 2px solid var(--line); align-items: center; }
+.pot { width: 28px; height: 28px; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 4px; }
+.pot.empty { box-shadow: inset 0 0 0 2px #2a2048; cursor: default; }
+.pot.sel { background: #ffd04055; box-shadow: 0 0 0 2px var(--gold); animation: glow 1s infinite alternate; }
 .relicbar::-webkit-scrollbar { display: none; }
 .relic { width: 28px; height: 28px; flex-shrink: 0; cursor: pointer; position: relative; }
 .relic canvas { width: 28px; height: 28px; }
@@ -341,3 +346,14 @@ h2 { font-size: 20px; text-shadow: 2px 2px 0 var(--line); }
 .card.r-uncommon::after, .card.r-rare::after { content: ""; position: absolute; inset: 2px; pointer-events: none; }
 .card.r-uncommon::after { box-shadow: inset 0 0 0 1px #7ac0ff; }
 .card.r-rare::after { box-shadow: inset 0 0 0 2px #f0c040; }
+/* 奥義ゲージ */
+.ult {
+  width: 50px; height: 46px; flex-shrink: 0; cursor: pointer; position: relative; text-align: center;
+  background: linear-gradient(to top, #c040e0 var(--g), #2a1a40 var(--g)); box-shadow: 0 0 0 2px var(--line), inset 0 0 0 2px rgba(255,255,255,.12);
+  display: flex; flex-direction: column; justify-content: center; font-size: 10px; line-height: 1.2; text-shadow: 1px 1px 0 #000;
+}
+.ult b { font-size: 12px; }
+.ult.full { background: linear-gradient(#ffe080, #e060ff); color: #2a0a30; text-shadow: none; animation: ultglow .8s ease-in-out infinite; }
+@keyframes ultglow { 50% { box-shadow: 0 0 0 2px var(--line), 0 0 12px 3px #ff80ff; } }
+.banner.ultb { color: #ffd0ff; border-color: #e060ff; }
+.endturn { min-width: 100px; }
