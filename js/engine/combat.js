@@ -59,6 +59,7 @@
     }
     if (isAttack && src && src.isPlayer && src.st.envenom && dmg > 0 && !t.dead) FD.applySt(t, 'poison', src.st.envenom);
     if (isAttack && src && t.st.thorns && !src.dead) FD.dealDamage(null, src, t.st.thorns, false);
+    if (isAttack && src && !src.isPlayer && t.isPlayer && t.st.chillAura && !src.dead) FD.applySt(src, 'weak', t.st.chillAura);
     if (hpOf(t) <= 0) onDeath(t);
     else if (!t.isPlayer && t.st.phase2 && t.hp <= t.maxHp / 2) phase2(t);
     return dmg;
@@ -96,12 +97,15 @@
     const before = FD.S.hp;
     FD.S.hp = Math.min(FD.S.maxHp, FD.S.hp + n);
     if (FD.C) fx({ t: 'heal', tgt: 'p', n: FD.S.hp - before, hp: FD.S.hp });
+    const C = FD.C;
+    if (C && !C.over && C.player.st.radiance && FD.S.hp > before) FD.alive().forEach(e => FD.dealDamage(null, e, C.player.st.radiance, false));
   };
   function gainBlock(t, n, fromCard) {
     let b = n + (fromCard ? (t.st.dex || 0) : 0);
     b = Math.max(0, b);
     t.block += b;
     fx({ t: 'block', tgt: tid(t), n: b, block: t.block });
+    if (t.isPlayer && t.st.juggernaut && b > 0 && !FD.C.over) { const e = FD.randomEnemy(); if (e) FD.dealDamage(null, e, t.st.juggernaut, false); }
   }
   FD.gainBlock = gainBlock;
 
@@ -279,7 +283,10 @@
           const hits = b === 'X' ? xVal : (b || 1);
           for (let h = 0; h < hits; h++) {
             if (d.tgt === 'rand') { const t = FD.randomEnemy(); if (t) FD.dealDamage(p, t, FD.calcAttack(p, t, a, isShiv), true); }
-            else for (const t of targets()) FD.dealDamage(p, t, FD.calcAttack(p, t, a, isShiv), true);
+            else for (const t of targets()) {
+              FD.dealDamage(p, t, FD.calcAttack(p, t, a, isShiv), true);
+              if (isShiv && p.st.venomShiv && !t.dead) FD.applySt(t, 'poison', p.st.venomShiv);
+            }
             if (C.over) break;
           }
           break;
@@ -290,7 +297,7 @@
         case 'apply': for (const t of targets()) FD.applySt(t, a, b); break;
         case 'self': FD.addSt(p, a, b); break;
         case 'heal': FD.healPlayer(a); break;
-        case 'loseHp': hpLoss(p, a); break;
+        case 'loseHp': hpLoss(p, a); if (p.st.rupture && !C.over) FD.addSt(p, 'str', p.st.rupture); break;
         case 'add': FD.addToHand(a, b, !!c); break;
         case 'gold': if (!FD.hasRelic('scales')) { S.gold += a; fx({ t: 'gold', n: a }); } break;
         case 'gauge': FD.addGauge(a); break;
@@ -319,6 +326,7 @@
     fx({ t: 'ult', name: u.name });
     FD.S.stats.ults = (FD.S.stats.ults || 0) + 1;
     FD.resolveFx(u, null, 0, false);
+    if (C.player.st.revelation && !C.over) { delete C.player.st.revelation; fx({ t: 'msg', tgt: 'p', text: '天啓！もう一度', col: '#d0a0ff' }); FD.resolveFx(u, null, 0, false); }
     if (C.player.st.halo && !C.over) { C.energy += C.player.st.halo; fx({ t: 'energy', n: C.player.st.halo }); FD.drawCards(C.player.st.halo); }
     return true;
   };
@@ -374,6 +382,7 @@
     C.hand.splice(i, 1);
     fx({ t: 'play', id: card.id, name: FD.cardName(card), type: d.type });
     S.stats.cards++;
+    if (card.id === 'shiv') C.shivs = (C.shivs || 0) + 1;
     FD.resolveFx(d, target, xVal, card.id === 'shiv');
     // 行き先
     if (d.type === 'power') { /* 消える */ }
@@ -404,6 +413,12 @@
       case 'gaugeAll': { const g = p.gauge || 0; FD.alive().forEach(e => FD.dealDamage(p, e, FD.calcAttack(p, e, n + g), true)); } break;
       case 'release': if (target) { const g = p.gauge || 0; p.gauge = 0; FD.dealDamage(p, target, FD.calcAttack(p, target, g * n), true); } break;
       case 'miracle': FD.addGauge(FD.GAUGE_MAX); break;
+      case 'doubleStr': if ((p.st.str || 0) > 0) FD.addSt(p, 'str', p.st.str); break;
+      case 'heavy': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, n + (p.st.str || 0) * 2), true); break;
+      case 'spread': if (target && target.st.poison) FD.alive().forEach(e => { if (e !== target) FD.applySt(e, 'poison', target.st.poison); }); break;
+      case 'knifeTrap': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, n * (C.shivs || 0)), true); break;
+      case 'bane': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, target.st.poison ? n * 2 : n), true); break;
+      case 'fullBonus': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, (p.gauge || 0) >= FD.GAUGE_MAX ? n * 2 : n), true); break;
       case 'catalyst': if (target && target.st.poison) FD.addSt(target, 'poison', target.st.poison); break;
       case 'inferno': FD.alive().forEach(e => { if (e.st.burn) FD.addSt(e, 'burn', e.st.burn); }); break;
       case 'finisher': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, n * C.attacksThisTurn), true); break;
@@ -421,6 +436,9 @@
     const C = FD.C, p = C.player, S = FD.S;
     if (C.phase !== 'player' || C.over) return;
     if (p.st.metal) gainBlock(p, p.st.metal, false);
+    if (p.st.combust) FD.alive().forEach(e => FD.dealDamage(null, e, p.st.combust, false));
+    if (C.over) return;
+    if (p.st.grace) FD.healPlayer(p.st.grace);
     S.relics.forEach(id => FD.RELICS[id].turnEnd && FD.RELICS[id].turnEnd());
     if (p.st.regen) { FD.healPlayer(p.st.regen); p.st.regen--; if (!p.st.regen) delete p.st.regen; }
     // 手札処理
