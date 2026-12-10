@@ -325,7 +325,7 @@
   };
   FD.useUlt = function () {
     if (!FD.canUlt()) return false;
-    const C = FD.C, u = FD.ULTS[FD.S.char];
+    const C = FD.C, u = FD.curUlt();
     C.player.gauge = 0;
     fx({ t: 'ult', name: u.name });
     FD.S.stats.ults = (FD.S.stats.ults || 0) + 1;

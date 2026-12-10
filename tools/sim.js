@@ -8,6 +8,8 @@ FD.saveMeta = () => {}; FD.saveRun = () => {};
 FD.loadMeta();
 FD.M.rank = +process.env.RANK || 8; // 解放状況（既定は全解放）
 const encStats = {};
+// ULT=1 などで奥義を指定
+if (process.env.ULT) { const o = FD.newRun; FD.newRun = function () { const S = o.apply(this, arguments); S.ult = +process.env.ULT; return S; }; }
 if (process.env.DETAIL) {
   const oStart = FD.startCombat;
   FD.startCombat = function (enc, kind) { FD._cur = { key: FD.S.act + ':' + enc.join('+'), hp: FD.S.hp }; return oStart(enc, kind); };

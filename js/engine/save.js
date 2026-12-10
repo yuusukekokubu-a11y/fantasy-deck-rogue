@@ -16,7 +16,7 @@
   function defaultMeta() {
     return { ver: 1, fame: 0, rank: 0, chars: { knight: true }, maxAsc: { knight: 0, mage: 0, rogue: 0, priest: 0 },
       beatAct1: false, runs: 0, wins: 0, winsBy: {}, bestFloor: 0, history: [],
-      settings: { sound: true, speed: 1 }, tutorialSeen: false };
+      settings: { sound: true, speed: 1 }, tutorialSeen: false, ultSel: {} };
   }
   FD.loadMeta = function () {
     let m = null;

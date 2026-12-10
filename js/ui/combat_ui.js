@@ -206,7 +206,7 @@
     UI.modal(`<h3>捨て札（${C.discard.length}枚）</h3>` + UI.deckListHtml(C.discard) + (C.exhaust.length ? `<h3>廃棄（${C.exhaust.length}枚）</h3>` + UI.deckListHtml(C.exhaust) : ''));
   };
   A.ultInfo = () => {
-    const u = FD.ULTS[FD.S.char], C = FD.C;
+    const u = FD.curUlt(), C = FD.C;
     const can = FD.canUlt();
     FD.sfx('tap');
     UI.mact.ultGo = () => { UI.closeModal(); UI.doUlt(); };

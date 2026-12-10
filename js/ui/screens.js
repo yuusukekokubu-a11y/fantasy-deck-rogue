@@ -96,6 +96,10 @@
           </div>
           <div class="ascdesc">${UI.ascSel === 0 ? ASC_DESC[0] : ASC_DESC.slice(1, UI.ascSel + 1).join(' / ')}${maxA < 5 ? `<br>このキャラでクリアすると次の試練が解放` : ''}</div>
         </div>
+        <div class="panel">
+          <div class="center" style="font-weight:bold">奥義</div>
+          ${FD.ULT_SETS[UI.charSel].map((u, i) => `<div class="ultopt ${(M.ultSel[UI.charSel] || 0) === i ? 'sel' : ''}" data-act="pickUlt" data-i="${i}"><b>${esc(u.name)}</b><span>${esc(u.desc)}</span></div>`).join('')}
+        </div>
         <button class="btn primary" data-act="startRun">冒険に出発！</button>
         <button class="btn small" data-act="back">戻る</button>
       </div></div>`;
@@ -105,10 +109,12 @@
     if (!FD.M.chars[d.id]) { FD.sfx('debuff'); UI.toast('まだ解放されていない'); return; }
     FD.sfx('tap'); UI.charSel = d.id; UI.ascSel = FD.M.maxAsc[d.id] || 0; UI.render();
   };
+  A.pickUlt = d => { FD.sfx('tap'); FD.M.ultSel[UI.charSel] = +d.i; FD.saveMeta(); UI.render(); };
   A.asc = d => { FD.sfx('tap'); UI.ascSel = FD.clamp(UI.ascSel + (+d.d), 0, FD.M.maxAsc[UI.charSel] || 0); UI.render(); };
   A.startRun = () => {
     FD.sfx('open');
     FD.newRun(UI.charSel, UI.ascSel);
+    FD.S.ult = FD.M.ultSel[UI.charSel] || 0;
     FD.S.actBanner = true;
     UI.view = 'run';
     UI.commit();
@@ -130,7 +136,7 @@
         }
       } else if (t === 'potions') {
         body = Object.values(FD.POTIONS).map(p => `<div class="panel"><div class="tip">${UI.icon('flask', 40, p.col)}<div><div class="tn">${esc(p.name)}</div><div class="td">${esc(p.desc)}</div></div></div></div>`).join('')
-          + `<h3>奥義</h3>` + FD.CHAR_ORDER.map(c => `<div class="panel"><div class="tn" style="color:${FD.CHARS[c].col}">${FD.CHARS[c].name}「${esc(FD.ULTS[c].name)}」</div><div class="td">${esc(FD.ULTS[c].desc)}</div></div>`).join('');
+          + `<h3>奥義</h3>` + FD.CHAR_ORDER.map(c => FD.ULT_SETS[c].map(u => `<div class="panel"><div class="tn" style="color:${FD.CHARS[c].col}">${FD.CHARS[c].name}「${esc(u.name)}」</div><div class="td">${esc(u.desc)}</div></div>`).join('')).join('');
       } else if (t === 'relics') {
         body = Object.values(FD.RELICS).map(r => r.lock <= M.rank
           ? `<div class="panel">${UI.relicTipHtml(r.id)}</div>`

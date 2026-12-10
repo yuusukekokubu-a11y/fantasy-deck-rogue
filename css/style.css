@@ -357,3 +357,10 @@ h2 { font-size: 20px; text-shadow: 2px 2px 0 var(--line); }
 @keyframes ultglow { 50% { box-shadow: 0 0 0 2px var(--line), 0 0 12px 3px #ff80ff; } }
 .banner.ultb { color: #ffd0ff; border-color: #e060ff; }
 .endturn { min-width: 100px; }
+
+/* 奥義の選択 */
+.ultopt { display: flex; flex-direction: column; gap: 2px; padding: 7px 9px; margin-top: 6px; background: #1a1430; box-shadow: 0 0 0 2px var(--line); cursor: pointer; font-size: 12px; }
+.ultopt b { font-size: 14px; }
+.ultopt span { color: var(--dim); }
+.ultopt.sel { box-shadow: 0 0 0 2px var(--gold); background: #2a2040; }
+.ultopt.sel b { color: var(--gold); }
