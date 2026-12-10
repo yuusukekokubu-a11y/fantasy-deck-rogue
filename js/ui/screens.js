@@ -183,7 +183,10 @@
       const avail = FD.availableNodes();
       const isAvail = n => avail.some(a => a.r === n.r && a.c === n.c);
       const visited = new Set(S.visited || []);
-      let lines = '';
+      const marks = new Set(UI.routeMarks());
+      // 印をつけた部屋（と今いる部屋・ボス）同士をつなぐ道を光らせる
+      const onRoute = n => n.r === 'boss' ? marks.size > 0 && rows[rows.length - 1].some(m => marks.has(m.r + ',' + m.c)) : marks.has(n.r + ',' + n.c) || (S.pos && S.pos.r === n.r && S.pos.c === n.c);
+      let lines = '', route = '';
       for (const row of rows) for (const n of row) {
         const p = pos(n);
         const targets = n.r === FD.S.map.rows.length - 1 ? [{ r: 'boss', c: 0 }] : n.nx.map(c => FD.nodeAt(n.r + 1, c));
@@ -191,6 +194,7 @@
           const q = pos(t);
           const walked = visited.has(n.r + ',' + n.c) && (visited.has(t.r + ',' + t.c) || (S.pos && S.pos.r === t.r && S.pos.c === t.c));
           lines += `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${walked ? '#f0c040' : '#5a4a8a'}" stroke-width="${walked ? 4 : 3}" stroke-dasharray="${walked ? '' : '6 6'}"/>`;
+          if (!walked && marks.size && (onRoute(n) || isAvail(n)) && onRoute(t) && t.r !== 'boss' || !walked && t.r === 'boss' && marks.has(n.r + ',' + n.c)) route += `<line class="route" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`;
         }
       }
       let nodes = '';
@@ -201,7 +205,9 @@
         if (visited.has(n.r + ',' + n.c)) cls.push('done');
         if (S.pos && S.pos.r === n.r && S.pos.c === n.c) cls.push('cur');
         if (isAvail(n)) cls.push('avail');
-        nodes += `<button class="${cls.join(' ')}" style="left:${p.x}px;top:${p.y}px" ${isAvail(n) ? `data-act="enter" data-r="${n.r}" data-c="${n.c}"` : `data-act="nodeInfo" data-t="${n.t}" data-free="1"`}>${UI.icon(ic, 30, tint)}</button>`;
+        const mk = marks.has(n.r + ',' + n.c);
+        if (mk) cls.push('marked');
+        nodes += `<button class="${cls.join(' ')}" style="left:${p.x}px;top:${p.y}px" ${isAvail(n) ? `data-act="enter" data-r="${n.r}" data-c="${n.c}"` : `data-act="nodeInfo" data-t="${n.t}" data-r="${n.r}" data-c="${n.c}" data-free="1"`}>${UI.icon(ic, 30, tint)}${mk ? '<i class="flag"></i>' : ''}</button>`;
       }
       const bp = pos({ r: 'boss' });
       const boss = FD.ENEMIES[FD.bossEnc()[0]];
@@ -210,10 +216,11 @@
       const legend = Object.keys(NODE_JP).filter(k => k !== 'boss').map(k => `<span>${UI.icon(NODE_ICON[k][0], 16, NODE_ICON[k][1])}${NODE_JP[k]}</span>`).join('');
       return `<div class="scr">${UI.topbar()}
         <div class="map-wrap" id="mapwrap"><div class="map" style="height:${H}px">
-          <svg width="${W}" height="${H}">${lines}</svg>${nodes}
+          <svg width="${W}" height="${H}">${lines}${route}</svg>${nodes}
           <div style="position:absolute;left:8px;top:8px;font-size:12px;color:var(--dim)">第${S.act}幕「${FD.ACT_NAMES[S.act]}」<br>ボス：${boss.name}</div>
         </div></div>
-        <div class="map-legend">${legend}</div>
+        ${marks.size ? '<button class="btn small mapclr" data-act="clearMarks" data-free="1">印をすべて消す</button>' : ''}
+        <div class="map-legend">${legend}<span class="dim">先の部屋をタップで印</span></div>
         ${S.actBanner ? `<div class="actbanner"><div class="a1">第${S.act}幕</div><div class="a2">${FD.ACT_NAMES[S.act]}</div></div>` : ''}
       </div>`;
     },
@@ -226,10 +233,36 @@
       if (S.actBanner) { S.actBanner = false; FD.saveRun(); FD.sfx('open'); }
     },
   };
-  A.nodeInfo = d => { UI.toast(NODE_JP[d.t] + (d.t === 'boss' ? '（最上階の先）' : '')); };
+  // ===== ルートの印（通る予定の部屋に旗を立てる） =====
+  UI.routeMarks = function () {
+    const S = FD.S;
+    if (!S.marks || S.marks.act !== S.act) return [];
+    return S.marks.list;
+  };
+  const canMark = r => {
+    const S = FD.S;
+    if (r === 'boss' || r === undefined || r === '') return false;
+    const cur = S.pos && S.pos.r !== 'boss' ? S.pos.r : -1;
+    return +r > cur;
+  };
+  A.nodeInfo = d => {
+    const S = FD.S, name = NODE_JP[d.t] + (d.t === 'boss' ? '（最上階の先）' : '');
+    if (!canMark(d.r)) { UI.toast(name); return; }
+    const key = d.r + ',' + d.c;
+    const list = UI.routeMarks().slice();
+    const i = list.indexOf(key);
+    if (i >= 0) list.splice(i, 1); else list.push(key);
+    S.marks = { act: S.act, list };
+    FD.sfx('tap');
+    UI.commit();
+    UI.toast(name + (i >= 0 ? '：印を外した' : '：印をつけた'));
+  };
+  A.clearMarks = () => { FD.sfx('tap'); FD.S.marks = null; UI.commit(); };
   A.enter = d => {
     const r = d.r === 'boss' ? 'boss' : +d.r, c = +d.c;
     FD.sfx('tap');
+    // 通り過ぎた段の印は自動で外す
+    if (FD.S.marks) FD.S.marks.list = r === 'boss' ? [] : FD.S.marks.list.filter(k => +k.split(',')[0] > r);
     UI.prevHand = new Set();
     if (!FD.enterNode(r, c)) return;
     UI.sel = -1;
