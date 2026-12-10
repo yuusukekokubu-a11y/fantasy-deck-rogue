@@ -517,6 +517,8 @@
   }
   function finishEnemyTurn() {
     const C = FD.C;
+    // 膠着防止：30ターンを超えたら敵が毎ターン強くなる
+    if (C.turn >= 30) FD.alive().forEach(e => { FD.addSt(e, 'str', 3); fx({ t: 'msg', tgt: tid(e), text: '狂暴化' }); });
     FD.alive().forEach(e => { if (e.fresh) delete e.fresh; else chooseIntent(e); e.acted = false; });
     FD.startPlayerTurn();
   }
