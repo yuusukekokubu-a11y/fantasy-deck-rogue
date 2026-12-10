@@ -18,6 +18,8 @@
     };
     FD.C = null;
     FD.STARTER_DECK[charId].forEach(id => S.deck.push({ id, up: 0, uid: FD.uid() }));
+    // 倉庫から装備したカードを持ち込む
+    FD.equippedCards(charId, S.asc).forEach(c => S.deck.push({ id: c.id, up: 0, uid: FD.uid(), gr: c.gr, ins: c.ins, uq: c.uq, eq: true }));
     if (S.asc >= 5) { S.deck.push({ id: 'c_bind', up: 0, uid: FD.uid() }); }
     S.relicPool = FD.shuffle(Object.keys(FD.RELICS).filter(id => {
       const r = FD.RELICS[id];
@@ -187,13 +189,14 @@
     S.combat = null; FD.C = null;
     if (kind === 'boss') {
       if (S.act === 1) FD.M.beatAct1 = true;
-      if (S.act >= 3) { FD.endRun(true); return; }
+      if (S.act >= 3) { FD.rollDrop('boss'); FD.endRun(true); return; }
     }
     const noGold = FD.hasRelic('scales');
     const gold = noGold ? 0 : kind === 'boss' ? FD.ri(70, 85) : kind === 'elite' ? FD.ri(28, 38) : FD.ri(12, 20);
     const nCards = 3 + FD.relicSum('cardChoices');
+    const loot = FD.rollDrop(kind);
     S.reward = {
-      kind, gold, goldTaken: gold === 0,
+      kind, gold, loot, goldTaken: gold === 0,
       cards: FD.rollCards(nCards, kind), cardsDone: false,
       relic: kind === 'elite' || S.eliteEvent ? FD.takeRelic() : null, relicTaken: false,
       boss: kind === 'boss' ? FD.shuffle(Object.keys(FD.RELICS).filter(id => FD.RELICS[id].tier === 'boss' && !S.relics.includes(id))).slice(0, 3) : null,
@@ -344,9 +347,13 @@
     const newCards = Object.values(FD.CARDS).filter(d => d.lock > before.rank && d.lock <= M.rank).map(d => d.id);
     const newRelics = Object.values(FD.RELICS).filter(d => d.lock > before.rank && d.lock <= M.rank).map(d => d.id);
     const newChars = FD.CHAR_ORDER.filter(c => M.chars[c] && !before.chars[c]);
+    // 拾った未鑑定カードは勝敗に関係なく持ち帰る
+    const lootN = (S.loot || []).length;
+    M.unid = (M.unid || []).concat(S.loot || []);
+    S.loot = [];
     M.history.unshift({ char: S.char, asc: S.asc, victory, floor: S.floor, act: S.act, fame, date: Date.now() });
     M.history = M.history.slice(0, 10);
-    S.result = { victory, fame, bossName: victory && S.boss ? FD.ENEMIES[S.boss[0]].name : null, rankBefore: before.rank, rank: M.rank, newCards, newRelics, newChars,
+    S.result = { victory, fame, lootN, bossName: victory && S.boss ? FD.ENEMIES[S.boss[0]].name : null, rankBefore: before.rank, rank: M.rank, newCards, newRelics, newChars,
       newAsc: M.maxAsc[S.char] > before.maxAsc ? M.maxAsc[S.char] : 0 };
     S.screen = 'result';
     FD.saveMeta();

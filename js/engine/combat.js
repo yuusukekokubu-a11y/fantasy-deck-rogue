@@ -198,7 +198,7 @@
       attacksThisTurn: 0, cardsThisTurn: 0, drawBonus1: 0, energyBonus1: 0,
     };
     S.screen = 'combat';
-    const deck = FD.shuffle(S.deck.map(c => ({ id: c.id, up: c.up, uid: c.uid })));
+    const deck = FD.shuffle(S.deck.map(c => Object.assign({}, c)));
     // 天賦は山札の上へ
     const innate = deck.filter(c => FD.cardDef(c).innate);
     C.draw = deck.filter(c => !FD.cardDef(c).innate).concat(innate);

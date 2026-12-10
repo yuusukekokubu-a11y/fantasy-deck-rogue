@@ -29,6 +29,7 @@
     const d = FD.cardDef(card);
     const cls = ['card', d.color || d.type, 'r-' + d.rar];
     if (card.up) cls.push('up');
+    if (card.gr) cls.push('g' + card.gr);
     if (o.big) cls.push('big');
     if (o.sel) cls.push('sel');
     if (o.cant) cls.push('cant');

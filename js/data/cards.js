@@ -193,11 +193,14 @@
 
   // 強化を反映した定義を返す
   FD.cardDef = function (card) {
-    const d = CARDS[card.id];
-    if (!card.up) return d;
-    return Object.assign({}, d, d.up, { fx: d.up.fx || d.fx, upgraded: true });
+    let d = CARDS[card.id];
+    if (card.up) d = Object.assign({}, d, d.up, { fx: d.up.fx || d.fx, upgraded: true });
+    if (card.ins && (card.ins.length || card.uq)) d = FD.applyAffixes(d, card);
+    return d;
   };
-  FD.cardName = function (card) { return CARDS[card.id].name + (card.up ? '+' : ''); };
+  FD.cardName = function (card) {
+    return (card.uq && FD.UNIQUE_AFFIXES[card.uq] ? FD.UNIQUE_AFFIXES[card.uq].pre : '') + CARDS[card.id].name + (card.up ? '+' : '');
+  };
   FD.canUpgrade = function (card) {
     const d = CARDS[card.id];
     return !card.up && d.cls !== 'status' && d.cls !== 'curse';

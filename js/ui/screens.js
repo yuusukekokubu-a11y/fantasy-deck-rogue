@@ -27,6 +27,7 @@
           <div class="title-meta">名声ランク ${M.rank}「${FD.RANK_NAMES[M.rank]}」・名声 ${M.fame}・クリア ${M.wins}回</div>
           ${cont ? `<button class="btn primary" data-act="continue">続きから</button>` : ''}
           <button class="btn ${cont ? '' : 'primary'}" data-act="newGame">新しい冒険</button>
+          <button class="btn" data-act="stash">倉庫${M.unid && M.unid.length ? `<span class="badge">未鑑定 ${M.unid.length}</span>` : ''}</button>
           <div class="row">
             <button class="btn" data-act="codex">図鑑・記録</button>
             <button class="btn" data-act="titleHelp">遊び方</button>
@@ -96,6 +97,7 @@
           </div>
           <div class="ascdesc">${UI.ascSel === 0 ? ASC_DESC[0] : ASC_DESC.slice(1, UI.ascSel + 1).join(' / ')}${maxA < 5 ? `<br>このキャラでクリアすると次の試練が解放` : ''}</div>
         </div>
+        ${UI.equipPanelHtml(UI.charSel, UI.ascSel)}
         <div class="panel">
           <div class="center" style="font-weight:bold">奥義</div>
           ${FD.ULT_SETS[UI.charSel].map((u, i) => `<div class="ultopt ${(M.ultSel[UI.charSel] || 0) === i ? 'sel' : ''}" data-act="pickUlt" data-i="${i}"><b>${esc(u.name)}</b><span>${esc(u.desc)}</span></div>`).join('')}
@@ -244,6 +246,7 @@
       if (R.relic) items += `<div class="panel ritem ${R.relicTaken ? 'done' : ''}" data-act="rRelic">${UI.icon(FD.RELICS[R.relic].icon, 36)}<div><div class="rt">${esc(FD.RELICS[R.relic].name)}</div><div class="rd">${esc(FD.RELICS[R.relic].desc)}</div></div></div>`;
       if (R.potion) { const pd = FD.POTIONS[R.potion], full = !R.potionTaken && (S.potions || []).length >= FD.potionSlots();
         items += `<div class="panel ritem ${R.potionTaken ? 'done' : ''}" data-act="rPotion">${UI.icon('flask', 36, pd.col)}<div><div class="rt">${esc(pd.name)}</div><div class="rd">${R.potionTaken ? '受け取った' : full ? '<span style="color:#ff8080">所持枠がいっぱい（上のポーションをタップで捨てられる）</span>' : esc(pd.desc)}</div></div></div>`; }
+      if (R.loot && R.loot.length) items += `<div class="panel ritem done-not">${UI.icon('quest', 36, '#ffd040')}<div><div class="rt gold">未鑑定のカード ×${R.loot.length}</div><div class="rd">冒険の後、倉庫で鑑定できる（自動で持ち帰る）</div></div></div>`;
       if (R.boss) items += `<div class="panel ritem ${R.bossDone ? 'done' : ''}" data-act="rBoss">${UI.icon('crown', 36)}<div><div class="rt gold">ボスレリックを選ぶ</div><div class="rd">${R.bossDone ? '選択済み' : '3つから1つ'}</div></div></div>`;
       if (R.cards.length) items += `<div class="panel ritem ${R.cardsDone ? 'done' : ''}" data-act="rCards">${UI.icon('book', 36)}<div><div class="rt">カードを1枚選ぶ</div><div class="rd">${R.cardsDone ? '選択済み' : `${R.cards.length}枚の候補から`}</div></div></div>`;
       const title = R.kind === 'boss' ? 'ボス撃破！' : R.kind === 'elite' ? 'エリート撃破！' : '勝利！';
@@ -446,9 +449,12 @@
           <div class="rankbar"><div class="fill" style="width:${pct}%"></div></div>
           ${unl.map(u => `<div class="unlock">★ ${esc(u)}</div>`).join('')}
         </div>
-        <button class="btn primary" data-act="toTitle">タイトルへ戻る</button>
+        ${R.lootN ? `<div class="panel center"><div class="gold" style="font-weight:bold">未鑑定のカード ×${R.lootN} を持ち帰った</div><div class="dim" style="font-size:12px">倉庫で鑑定できる</div></div>
+        <button class="btn primary" data-act="toStash">倉庫で鑑定する</button>` : ''}
+        <button class="btn ${R.lootN ? '' : 'primary'}" data-act="toTitle">タイトルへ戻る</button>
       </div></div>`;
     },
   };
+  A.toStash = () => { FD.sfx('tap'); FD.clearRun(); UI.go('stash'); };
   A.toTitle = () => { FD.sfx('tap'); FD.clearRun(); UI.go('title'); };
 })();
