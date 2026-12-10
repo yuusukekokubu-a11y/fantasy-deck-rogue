@@ -381,3 +381,50 @@ h2 { font-size: 20px; text-shadow: 2px 2px 0 var(--line); }
 .reveal.g2 { filter: drop-shadow(0 0 8px #ffd04088); }
 .reveal.g3 { filter: drop-shadow(0 0 14px #ff9a40); }
 @keyframes reveal { 0% { transform: rotateY(90deg) scale(.7); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+/* ===== カードの見た目（種類で形、職業で名札の色、希少度で枠） ===== */
+.card { --fr: #2a1c10; --rib: #3a2a1a; }
+.card.k-knight { --rib: linear-gradient(90deg, #5a1a1a, #8a3028, #5a1a1a); }
+.card.k-mage { --rib: linear-gradient(90deg, #1a2050, #2e4088, #1a2050); }
+.card.k-rogue { --rib: linear-gradient(90deg, #103020, #1e5038, #103020); }
+.card.k-priest { --rib: linear-gradient(90deg, #4a3a14, #7a6428, #4a3a14); }
+.card.k-neutral { --rib: linear-gradient(90deg, #2a2a38, #44445a, #2a2a38); }
+.card.k-status, .card.k-curse { --rib: rgba(0,0,0,.35); }
+.card .cname { background: var(--rib); width: calc(100% + 2px); text-align: center; padding: 0 2px; box-shadow: 0 1px 0 rgba(0,0,0,.5); }
+.card .art { width: 66px; height: 39px; background: #000; box-shadow: 0 0 0 1px rgba(0,0,0,.7), 0 0 0 2px rgba(255,255,255,.15); }
+.card .art canvas { width: 66px; height: 39px; }
+.card.big .art { width: 88px; height: 52px; }
+.card.big .art canvas { width: 88px; height: 52px; }
+/* 種類ごとの形：アタック＝角ばった剣の札、スキル＝下が丸い盾、パワー＝上がアーチ */
+.card.t-attack { border-radius: 1px; }
+.card.t-attack::before { content: ""; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; margin-left: -4px; transform: rotate(45deg); background: #c0c8d8; box-shadow: 0 0 0 2px var(--line); pointer-events: none; }
+.card.t-skill { border-radius: 3px 3px 40% 40% / 3px 3px 16px 16px; padding-bottom: 8px; }
+.card.t-power { border-radius: 40% 40% 3px 3px / 14px 14px 3px 3px; padding-top: 6px; }
+.card.t-power .cname { border-radius: 8px 8px 0 0; }
+.card.r-uncommon::after, .card.r-rare::after, .card.r-common::after, .card.r-starter::after { content: ""; position: absolute; inset: 2px; pointer-events: none; border-radius: inherit; }
+.card.r-starter::after, .card.r-common::after { box-shadow: inset 0 0 0 1px rgba(255,230,180,.25); }
+.card.r-uncommon::after { box-shadow: inset 0 0 0 1px #9ad0ff, inset 0 0 6px rgba(150,200,255,.35); }
+.card.r-rare { box-shadow: 0 0 0 2px var(--line), 0 0 0 3px #f0c040; }
+.card.r-rare::after { box-shadow: inset 0 0 0 2px #f0c040, inset 0 0 8px rgba(255,210,80,.5); }
+.card.r-rare.t-attack::before { background: #f0c040; }
+/* 等級：魔法＝青い光、レア＝金の光沢、ユニーク＝虹色の揺らめき */
+.card.g1 { box-shadow: 0 0 0 2px var(--line), 0 0 8px #4a90ff; }
+.card.g2 { box-shadow: 0 0 0 2px #ffd040, 0 0 10px #ffd04099; }
+.card.g3 { box-shadow: 0 0 0 2px #ff9a40, 0 0 12px #ff9a40cc; }
+.card .holo { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; mix-blend-mode: screen; opacity: .35;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,240,180,.9) 45%, transparent 60%) 0 0 / 300% 100%; animation: sheen 3.2s linear infinite; }
+.card.g3 .holo { opacity: .4;
+  background: linear-gradient(115deg, #ff4a4a, #ffb040, #fff060, #50ff90, #40c0ff, #b060ff, #ff4a9a, #ff4a4a) 0 0 / 300% 100%; animation: sheen 4s linear infinite; }
+@keyframes sheen { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+.card.sel .holo, .hand .card .holo { animation-duration: 6s; }
+/* 刻印の印 */
+.card .ins { position: absolute; right: -5px; top: 18px; display: flex; flex-direction: column; gap: 2px; pointer-events: none; z-index: 2; }
+.card .ins i { font-style: normal; width: 13px; height: 13px; font-size: 9px; line-height: 13px; text-align: center; font-weight: bold; color: #fff; background: #3a5aa8; box-shadow: 0 0 0 1px var(--line); border-radius: 2px; }
+.card.g2 .ins i { background: #a07a10; }
+.card .ins i.uq { background: #d86a10; border-radius: 50%; }
+.card.big .ins { right: -6px; top: 22px; }
+.card.big .ins i { width: 15px; height: 15px; font-size: 10px; line-height: 15px; }
+.card.card.sel { box-shadow: 0 0 0 2px var(--line), 0 0 0 4px var(--gold), 0 6px 12px rgba(0,0,0,.6); }
+.card.card.big.chosen { box-shadow: 0 0 0 2px var(--line), 0 0 0 5px var(--gold); }
+.card .cname { padding-left: 11px; padding-right: 3px; }
+.card.big .cname { padding-left: 15px; }

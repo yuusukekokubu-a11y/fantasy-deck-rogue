@@ -27,7 +27,7 @@
   UI.cardHtml = function (card, o) {
     o = o || {};
     const d = FD.cardDef(card);
-    const cls = ['card', d.color || d.type, 'r-' + d.rar];
+    const cls = ['card', d.color || d.type, 'r-' + d.rar, 't-' + d.type, 'k-' + (d.cls || 'neutral')];
     if (card.up) cls.push('up');
     if (card.gr) cls.push('g' + card.gr);
     if (o.big) cls.push('big');
@@ -37,13 +37,21 @@
     if (o.extra) cls.push(o.extra);
     const cost = d.cost === -1 ? 'X' : d.cost === -2 ? '' : d.cost;
     const attrs = o.act ? ` data-act="${o.act}" data-i="${o.i}"${o.uid !== undefined ? ` data-uid="${o.uid}"` : ''}` : '';
-    const tint = d.type === 'attack' ? null : null;
+    const aw = o.big ? 88 : 66, ah = o.big ? 52 : 39;
+    const art = `<canvas width="${aw}" height="${ah}" data-cart="${d.art}" data-cid="${card.id}" data-ccls="${d.color || d.cls || 'neutral'}" data-ctype="${d.type}" data-motif="${FD.cardMotifs(d).join(',')}"></canvas>`;
+    // 刻印の小さな印（漢字1文字）
+    let ins = '';
+    if (card.ins && card.ins.length || card.uq) {
+      ins = '<div class="ins">' + (card.uq ? `<i class="uq">${FD.UNIQUE_AFFIXES[card.uq].n[0]}</i>` : '') +
+        (card.ins || []).map(a => FD.AFFIXES[a.k] ? `<i>${FD.AFFIXES[a.k].n[0]}</i>` : '').join('') + '</div>';
+    }
     return `<div class="${cls.join(' ')}"${attrs}${o.style ? ` style="${o.style}"` : ''}>` +
       (cost !== '' ? `<div class="cost">${cost}</div>` : '') +
       `<div class="cname">${esc(FD.cardName(card))}</div>` +
-      `<div class="art">${UI.icon(d.art, null, tint)}</div>` +
+      `<div class="art">${art}</div>` +
       `<div class="cdesc">${esc(FD.cardDesc(card))}</div>` +
       (o.big ? `<div class="ctype">${FD.typeJP(d.type)}・${FD.rarJP(d.rar)}</div>` : '') +
+      ins + (card.gr >= 2 ? '<div class="holo"></div>' : '') +
       `</div>`;
   };
 
