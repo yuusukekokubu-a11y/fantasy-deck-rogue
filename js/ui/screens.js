@@ -279,7 +279,7 @@
       if (R.relic) items += `<div class="panel ritem ${R.relicTaken ? 'done' : ''}" data-act="rRelic">${UI.icon(FD.RELICS[R.relic].icon, 36)}<div><div class="rt">${esc(FD.RELICS[R.relic].name)}</div><div class="rd">${esc(FD.RELICS[R.relic].desc)}</div></div></div>`;
       if (R.potion) { const pd = FD.POTIONS[R.potion], full = !R.potionTaken && (S.potions || []).length >= FD.potionSlots();
         items += `<div class="panel ritem ${R.potionTaken ? 'done' : ''}" data-act="rPotion">${UI.icon('flask', 36, pd.col)}<div><div class="rt">${esc(pd.name)}</div><div class="rd">${R.potionTaken ? '受け取った' : full ? '<span style="color:#ff8080">所持枠がいっぱい（上のポーションをタップで捨てられる）</span>' : esc(pd.desc)}</div></div></div>`; }
-      if (R.loot && R.loot.length) items += `<div class="panel ritem done-not">${UI.icon('quest', 36, '#ffd040')}<div><div class="rt gold">未鑑定のカード ×${R.loot.length}</div><div class="rd">冒険の後、倉庫で鑑定できる（自動で持ち帰る）</div></div></div>`;
+      if (R.loot && R.loot.length) items += `<div class="panel ritem done-not lootitem">${UI.icon('quest', 36, '#ffd040')}<div><div class="rt gold">未鑑定のカード ×${R.loot.length}</div><div class="rd">冒険の後、倉庫で鑑定できる（自動で持ち帰る）</div></div></div>`;
       if (R.boss) items += `<div class="panel ritem ${R.bossDone ? 'done' : ''}" data-act="rBoss">${UI.icon('crown', 36)}<div><div class="rt gold">ボスレリックを選ぶ</div><div class="rd">${R.bossDone ? '選択済み' : '3つから1つ'}</div></div></div>`;
       if (R.cards.length) items += `<div class="panel ritem ${R.cardsDone ? 'done' : ''}" data-act="rCards">${UI.icon('book', 36)}<div><div class="rt">カードを1枚選ぶ</div><div class="rd">${R.cardsDone ? '選択済み' : `${R.cards.length}枚の候補から`}</div></div></div>`;
       const title = R.kind === 'boss' ? 'ボス撃破！' : R.kind === 'elite' ? 'エリート撃破！' : '勝利！';
@@ -289,6 +289,38 @@
         <button class="btn primary" data-act="rLeave">${R.kind === 'boss' ? '次の幕へ進む' : '先へ進む'}</button>
       </div></div>`;
     },
+    after() {
+      const R = FD.S.reward;
+      // 未鑑定カードを手に入れた瞬間の演出（1回だけ）
+      if (R.loot && R.loot.length && !R.lootFx) { R.lootFx = true; FD.saveRun(); UI.dropFx(document.querySelector('.lootitem'), R.loot.length); }
+    },
+  };
+  UI.dropFx = function (target, n) {
+    const layer = document.getElementById('fxlayer');
+    if (!layer || !layer.animate) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'dropfx';
+    wrap.innerHTML = `<div class="drays"></div><div class="dcard"><div class="cback"><div class="cbk-in">${UI.icon('quest', 28)}</div></div></div><div class="dlabel">未鑑定のカード${n > 1 ? ' ×' + n : ''}！</div>`;
+    layer.appendChild(wrap);
+    FD.paintAll(wrap);
+    const card = wrap.querySelector('.dcard');
+    const W = window.innerWidth, H = window.innerHeight;
+    const cx = W / 2, cy = H * 0.42;
+    wrap.style.left = cx + 'px'; wrap.style.top = cy + 'px';
+    FD.sfx('open');
+    card.animate([
+      { transform: 'translateY(-' + (cy + 120) + 'px) rotate(-200deg) scale(.6)', opacity: 1 },
+      { transform: 'translateY(0) rotate(8deg) scale(1.05)', offset: .55 },
+      { transform: 'translateY(-14px) rotate(-3deg) scale(1)', offset: .75 },
+      { transform: 'translateY(0) rotate(0) scale(1)' },
+    ], { duration: 700, easing: 'ease-out' });
+    setTimeout(() => { UI.burst(cx, cy, ['#ffd040', '#fff0a0', '#ff9a40'], 20, 110); FD.sfx('buff'); wrap.classList.add('landed'); }, 520);
+    setTimeout(() => {
+      const r = target && target.getBoundingClientRect();
+      const tx = r ? r.left + 30 - cx : 0, ty = r ? r.top + r.height / 2 - cy : H;
+      wrap.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${tx}px,${ty}px) scale(.3)`, opacity: .2 }], { duration: 450, easing: 'ease-in', fill: 'forwards' });
+      setTimeout(() => { wrap.remove(); if (target) { target.classList.add('pulse'); FD.sfx('coin'); } }, 450);
+    }, 1700);
   };
   A.rGold = () => { FD.takeGold(); FD.sfx('coin'); UI.commit(); };
   A.rPotion = () => { if (FD.takeRewardPotion()) { FD.sfx('buff'); UI.commit(); } else { FD.sfx('debuff'); UI.toast('ポーションの所持枠がいっぱい'); } };
@@ -482,10 +514,14 @@
           <div class="rankbar"><div class="fill" style="width:${pct}%"></div></div>
           ${unl.map(u => `<div class="unlock">★ ${esc(u)}</div>`).join('')}
         </div>
-        ${R.lootN ? `<div class="panel center"><div class="gold" style="font-weight:bold">未鑑定のカード ×${R.lootN} を持ち帰った</div><div class="dim" style="font-size:12px">倉庫で鑑定できる</div></div>
+        ${R.lootN ? `<div class="panel center lootitem"><div class="gold" style="font-weight:bold">未鑑定のカード ×${R.lootN} を持ち帰った</div><div class="dim" style="font-size:12px">倉庫で鑑定できる</div></div>
         <button class="btn primary" data-act="toStash">倉庫で鑑定する</button>` : ''}
         <button class="btn ${R.lootN ? '' : 'primary'}" data-act="toTitle">タイトルへ戻る</button>
       </div></div>`;
+    },
+    after() {
+      const R = FD.S.result;
+      if (R.lootN && !R.lootFx) { R.lootFx = true; FD.saveRun(); setTimeout(() => UI.dropFx(document.querySelector('.lootitem'), R.lootN), 600); }
     },
   };
   A.toStash = () => { FD.sfx('tap'); FD.clearRun(); UI.go('stash'); };

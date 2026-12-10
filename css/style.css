@@ -476,3 +476,17 @@ h2 { font-size: 20px; text-shadow: 2px 2px 0 var(--line); }
 .node .flag { position: absolute; right: -6px; top: -10px; width: 14px; height: 16px; pointer-events: none;
   background: linear-gradient(#50e0ff, #50e0ff) 1px 0 / 2px 16px no-repeat, linear-gradient(#ff5050, #ff5050) 3px 1px / 10px 7px no-repeat; filter: drop-shadow(1px 1px 0 #000); }
 .mapclr { position: absolute; right: 8px; top: 86px; z-index: 5; width: auto; padding: 4px 10px; font-size: 12px; }
+
+/* ===== ドロップ演出 ===== */
+.dropfx { position: absolute; width: 0; height: 0; }
+.dropfx .dcard { position: absolute; left: -32px; top: -46px; width: 64px; height: 92px; }
+.dropfx .cbk-in { width: 44px; height: 64px; border-radius: 24px; }
+.dropfx .drays { position: absolute; left: -110px; top: -110px; width: 220px; height: 220px; border-radius: 50%; opacity: 0;
+  background: repeating-conic-gradient(#ffd04066 0 10deg, transparent 10deg 30deg); -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); }
+.dropfx.landed .drays { opacity: 1; transition: opacity .2s; animation: spin 4s linear infinite; }
+.dropfx.landed .cback { box-shadow: 0 0 0 2px var(--line), inset 0 0 0 3px #ffe080, inset 0 0 0 5px #3a2050, 0 0 20px 6px #ffd040; }
+.dropfx .dlabel { position: absolute; left: -100px; width: 200px; top: 56px; text-align: center; font-weight: 900; font-size: 16px; color: #ffe080; text-shadow: 2px 2px 0 var(--line); opacity: 0; }
+.dropfx.landed .dlabel { opacity: 1; transition: opacity .2s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.ritem.pulse { animation: ritpulse .6s 2; }
+@keyframes ritpulse { 50% { box-shadow: 0 0 0 2px var(--gold), 0 0 14px var(--gold); } }
