@@ -25,7 +25,7 @@
     envenom:  { n: '猛毒の心得', c: '#6ed14a', icon: 'poisondagger', d: x => `アタックでHPにダメージを与えるたび毒${x}` },
     enrage:   { n: '激昂', c: '#ff5050', icon: 'fist', d: x => `プレイヤーがスキルを使うたび筋力+${x}` },
     devotion: { n: '献身', c: '#ffe080', icon: 'cup', d: x => `ターン開始時、奥義ゲージ+${x}` },
-    halo:     { n: '光輪', c: '#fff0a0', icon: 'crown', d: x => `奥義を使うたびエネルギー+${x}、1枚引く` },
+    halo:     { n: '光輪', c: '#fff0a0', icon: 'crown', d: x => `奥義を使うたびエネルギー+${x}、${x}枚引く` },
     phase2:   { n: '真の姿', c: '#a020c0', icon: 'skull', d: () => `HPが半分を切ると覚醒する` },
   };
   FD.DEBUFFS = ['vuln', 'weak', 'poison', 'burn'];

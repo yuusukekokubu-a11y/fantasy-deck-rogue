@@ -319,7 +319,7 @@
     fx({ t: 'ult', name: u.name });
     FD.S.stats.ults = (FD.S.stats.ults || 0) + 1;
     FD.resolveFx(u, null, 0, false);
-    if (C.player.st.halo && !C.over) { C.energy += C.player.st.halo; fx({ t: 'energy', n: C.player.st.halo }); FD.drawCards(1); }
+    if (C.player.st.halo && !C.over) { C.energy += C.player.st.halo; fx({ t: 'energy', n: C.player.st.halo }); FD.drawCards(C.player.st.halo); }
     return true;
   };
 
