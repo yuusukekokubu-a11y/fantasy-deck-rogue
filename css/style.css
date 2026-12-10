@@ -490,3 +490,17 @@ h2 { font-size: 20px; text-shadow: 2px 2px 0 var(--line); }
 @keyframes spin { to { transform: rotate(360deg); } }
 .ritem.pulse { animation: ritpulse .6s 2; }
 @keyframes ritpulse { 50% { box-shadow: 0 0 0 2px var(--gold), 0 0 14px var(--gold); } }
+
+/* ===== 本体の色はキャラごと（種類は枠の形で見分ける） ===== */
+.card.k-knight { background: linear-gradient(#a8443a, #6a2622); }
+.card.k-mage { background: linear-gradient(#3e62b0, #22386e); }
+.card.k-rogue { background: linear-gradient(#3a8a5a, #1e4e34); }
+.card.k-priest { background: linear-gradient(#a8883a, #66501c); }
+.card.k-neutral { background: linear-gradient(#6a6a7e, #3e3e4e); }
+.card.k-status { background: linear-gradient(#5a5a6a, #3a3a48); }
+.card.k-curse { background: linear-gradient(#3a1a3a, #1a0a1a); }
+.card.k-knight { --rib: linear-gradient(90deg, #4a1210, #7a2820, #4a1210); }
+.card.k-mage { --rib: linear-gradient(90deg, #121a44, #24387a, #121a44); }
+.card.k-rogue { --rib: linear-gradient(90deg, #0c2a18, #1a4a30, #0c2a18); }
+.card.k-priest { --rib: linear-gradient(90deg, #3e2e0c, #6a5420, #3e2e0c); }
+.card.k-neutral { --rib: linear-gradient(90deg, #26263a, #3e3e56, #26263a); }
