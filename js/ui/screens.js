@@ -183,7 +183,10 @@
       const avail = FD.availableNodes();
       const isAvail = n => avail.some(a => a.r === n.r && a.c === n.c);
       const visited = new Set(S.visited || []);
-      let lines = '';
+      const marks = new Set(UI.routeMarks());
+      // 印をつけた部屋（と今いる部屋・ボス）同士をつなぐ道を光らせる
+      const onRoute = n => n.r === 'boss' ? marks.size > 0 && rows[rows.length - 1].some(m => marks.has(m.r + ',' + m.c)) : marks.has(n.r + ',' + n.c) || (S.pos && S.pos.r === n.r && S.pos.c === n.c);
+      let lines = '', route = '';
       for (const row of rows) for (const n of row) {
         const p = pos(n);
         const targets = n.r === FD.S.map.rows.length - 1 ? [{ r: 'boss', c: 0 }] : n.nx.map(c => FD.nodeAt(n.r + 1, c));
@@ -191,6 +194,7 @@
           const q = pos(t);
           const walked = visited.has(n.r + ',' + n.c) && (visited.has(t.r + ',' + t.c) || (S.pos && S.pos.r === t.r && S.pos.c === t.c));
           lines += `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${walked ? '#f0c040' : '#5a4a8a'}" stroke-width="${walked ? 4 : 3}" stroke-dasharray="${walked ? '' : '6 6'}"/>`;
+          if (!walked && marks.size && (onRoute(n) || isAvail(n)) && onRoute(t) && t.r !== 'boss' || !walked && t.r === 'boss' && marks.has(n.r + ',' + n.c)) route += `<line class="route" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`;
         }
       }
       let nodes = '';
@@ -201,7 +205,9 @@
         if (visited.has(n.r + ',' + n.c)) cls.push('done');
         if (S.pos && S.pos.r === n.r && S.pos.c === n.c) cls.push('cur');
         if (isAvail(n)) cls.push('avail');
-        nodes += `<button class="${cls.join(' ')}" style="left:${p.x}px;top:${p.y}px" ${isAvail(n) ? `data-act="enter" data-r="${n.r}" data-c="${n.c}"` : `data-act="nodeInfo" data-t="${n.t}" data-free="1"`}>${UI.icon(ic, 30, tint)}</button>`;
+        const mk = marks.has(n.r + ',' + n.c);
+        if (mk) cls.push('marked');
+        nodes += `<button class="${cls.join(' ')}" style="left:${p.x}px;top:${p.y}px" ${isAvail(n) ? `data-act="enter" data-r="${n.r}" data-c="${n.c}"` : `data-act="nodeInfo" data-t="${n.t}" data-r="${n.r}" data-c="${n.c}" data-free="1"`}>${UI.icon(ic, 30, tint)}${mk ? '<i class="flag"></i>' : ''}</button>`;
       }
       const bp = pos({ r: 'boss' });
       const boss = FD.ENEMIES[FD.bossEnc()[0]];
@@ -210,10 +216,11 @@
       const legend = Object.keys(NODE_JP).filter(k => k !== 'boss').map(k => `<span>${UI.icon(NODE_ICON[k][0], 16, NODE_ICON[k][1])}${NODE_JP[k]}</span>`).join('');
       return `<div class="scr">${UI.topbar()}
         <div class="map-wrap" id="mapwrap"><div class="map" style="height:${H}px">
-          <svg width="${W}" height="${H}">${lines}</svg>${nodes}
+          <svg width="${W}" height="${H}">${lines}${route}</svg>${nodes}
           <div style="position:absolute;left:8px;top:8px;font-size:12px;color:var(--dim)">第${S.act}幕「${FD.ACT_NAMES[S.act]}」<br>ボス：${boss.name}</div>
         </div></div>
-        <div class="map-legend">${legend}</div>
+        ${marks.size ? '<button class="btn small mapclr" data-act="clearMarks" data-free="1">印をすべて消す</button>' : ''}
+        <div class="map-legend">${legend}<span class="dim">先の部屋をタップで印</span></div>
         ${S.actBanner ? `<div class="actbanner"><div class="a1">第${S.act}幕</div><div class="a2">${FD.ACT_NAMES[S.act]}</div></div>` : ''}
       </div>`;
     },
@@ -226,10 +233,36 @@
       if (S.actBanner) { S.actBanner = false; FD.saveRun(); FD.sfx('open'); }
     },
   };
-  A.nodeInfo = d => { UI.toast(NODE_JP[d.t] + (d.t === 'boss' ? '（最上階の先）' : '')); };
+  // ===== ルートの印（通る予定の部屋に旗を立てる） =====
+  UI.routeMarks = function () {
+    const S = FD.S;
+    if (!S.marks || S.marks.act !== S.act) return [];
+    return S.marks.list;
+  };
+  const canMark = r => {
+    const S = FD.S;
+    if (r === 'boss' || r === undefined || r === '') return false;
+    const cur = S.pos && S.pos.r !== 'boss' ? S.pos.r : -1;
+    return +r > cur;
+  };
+  A.nodeInfo = d => {
+    const S = FD.S, name = NODE_JP[d.t] + (d.t === 'boss' ? '（最上階の先）' : '');
+    if (!canMark(d.r)) { UI.toast(name); return; }
+    const key = d.r + ',' + d.c;
+    const list = UI.routeMarks().slice();
+    const i = list.indexOf(key);
+    if (i >= 0) list.splice(i, 1); else list.push(key);
+    S.marks = { act: S.act, list };
+    FD.sfx('tap');
+    UI.commit();
+    UI.toast(name + (i >= 0 ? '：印を外した' : '：印をつけた'));
+  };
+  A.clearMarks = () => { FD.sfx('tap'); FD.S.marks = null; UI.commit(); };
   A.enter = d => {
     const r = d.r === 'boss' ? 'boss' : +d.r, c = +d.c;
     FD.sfx('tap');
+    // 通り過ぎた段の印は自動で外す
+    if (FD.S.marks) FD.S.marks.list = r === 'boss' ? [] : FD.S.marks.list.filter(k => +k.split(',')[0] > r);
     UI.prevHand = new Set();
     if (!FD.enterNode(r, c)) return;
     UI.sel = -1;
@@ -246,7 +279,7 @@
       if (R.relic) items += `<div class="panel ritem ${R.relicTaken ? 'done' : ''}" data-act="rRelic">${UI.icon(FD.RELICS[R.relic].icon, 36)}<div><div class="rt">${esc(FD.RELICS[R.relic].name)}</div><div class="rd">${esc(FD.RELICS[R.relic].desc)}</div></div></div>`;
       if (R.potion) { const pd = FD.POTIONS[R.potion], full = !R.potionTaken && (S.potions || []).length >= FD.potionSlots();
         items += `<div class="panel ritem ${R.potionTaken ? 'done' : ''}" data-act="rPotion">${UI.icon('flask', 36, pd.col)}<div><div class="rt">${esc(pd.name)}</div><div class="rd">${R.potionTaken ? '受け取った' : full ? '<span style="color:#ff8080">所持枠がいっぱい（上のポーションをタップで捨てられる）</span>' : esc(pd.desc)}</div></div></div>`; }
-      if (R.loot && R.loot.length) items += `<div class="panel ritem done-not">${UI.icon('quest', 36, '#ffd040')}<div><div class="rt gold">未鑑定のカード ×${R.loot.length}</div><div class="rd">冒険の後、倉庫で鑑定できる（自動で持ち帰る）</div></div></div>`;
+      if (R.loot && R.loot.length) items += `<div class="panel ritem done-not lootitem">${UI.icon('quest', 36, '#ffd040')}<div><div class="rt gold">未鑑定のカード ×${R.loot.length}</div><div class="rd">冒険の後、倉庫で鑑定できる（自動で持ち帰る）</div></div></div>`;
       if (R.boss) items += `<div class="panel ritem ${R.bossDone ? 'done' : ''}" data-act="rBoss">${UI.icon('crown', 36)}<div><div class="rt gold">ボスレリックを選ぶ</div><div class="rd">${R.bossDone ? '選択済み' : '3つから1つ'}</div></div></div>`;
       if (R.cards.length) items += `<div class="panel ritem ${R.cardsDone ? 'done' : ''}" data-act="rCards">${UI.icon('book', 36)}<div><div class="rt">カードを1枚選ぶ</div><div class="rd">${R.cardsDone ? '選択済み' : `${R.cards.length}枚の候補から`}</div></div></div>`;
       const title = R.kind === 'boss' ? 'ボス撃破！' : R.kind === 'elite' ? 'エリート撃破！' : '勝利！';
@@ -256,6 +289,38 @@
         <button class="btn primary" data-act="rLeave">${R.kind === 'boss' ? '次の幕へ進む' : '先へ進む'}</button>
       </div></div>`;
     },
+    after() {
+      const R = FD.S.reward;
+      // 未鑑定カードを手に入れた瞬間の演出（1回だけ）
+      if (R.loot && R.loot.length && !R.lootFx) { R.lootFx = true; FD.saveRun(); UI.dropFx(document.querySelector('.lootitem'), R.loot.length); }
+    },
+  };
+  UI.dropFx = function (target, n) {
+    const layer = document.getElementById('fxlayer');
+    if (!layer || !layer.animate) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'dropfx';
+    wrap.innerHTML = `<div class="drays"></div><div class="dcard"><div class="cback"><div class="cbk-in">${UI.icon('quest', 28)}</div></div></div><div class="dlabel">未鑑定のカード${n > 1 ? ' ×' + n : ''}！</div>`;
+    layer.appendChild(wrap);
+    FD.paintAll(wrap);
+    const card = wrap.querySelector('.dcard');
+    const W = window.innerWidth, H = window.innerHeight;
+    const cx = W / 2, cy = H * 0.42;
+    wrap.style.left = cx + 'px'; wrap.style.top = cy + 'px';
+    FD.sfx('open');
+    card.animate([
+      { transform: 'translateY(-' + (cy + 120) + 'px) rotate(-200deg) scale(.6)', opacity: 1 },
+      { transform: 'translateY(0) rotate(8deg) scale(1.05)', offset: .55 },
+      { transform: 'translateY(-14px) rotate(-3deg) scale(1)', offset: .75 },
+      { transform: 'translateY(0) rotate(0) scale(1)' },
+    ], { duration: 700, easing: 'ease-out' });
+    setTimeout(() => { UI.burst(cx, cy, ['#ffd040', '#fff0a0', '#ff9a40'], 20, 110); FD.sfx('buff'); wrap.classList.add('landed'); }, 520);
+    setTimeout(() => {
+      const r = target && target.getBoundingClientRect();
+      const tx = r ? r.left + 30 - cx : 0, ty = r ? r.top + r.height / 2 - cy : H;
+      wrap.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${tx}px,${ty}px) scale(.3)`, opacity: .2 }], { duration: 450, easing: 'ease-in', fill: 'forwards' });
+      setTimeout(() => { wrap.remove(); if (target) { target.classList.add('pulse'); FD.sfx('coin'); } }, 450);
+    }, 1700);
   };
   A.rGold = () => { FD.takeGold(); FD.sfx('coin'); UI.commit(); };
   A.rPotion = () => { if (FD.takeRewardPotion()) { FD.sfx('buff'); UI.commit(); } else { FD.sfx('debuff'); UI.toast('ポーションの所持枠がいっぱい'); } };
@@ -449,10 +514,14 @@
           <div class="rankbar"><div class="fill" style="width:${pct}%"></div></div>
           ${unl.map(u => `<div class="unlock">★ ${esc(u)}</div>`).join('')}
         </div>
-        ${R.lootN ? `<div class="panel center"><div class="gold" style="font-weight:bold">未鑑定のカード ×${R.lootN} を持ち帰った</div><div class="dim" style="font-size:12px">倉庫で鑑定できる</div></div>
+        ${R.lootN ? `<div class="panel center lootitem"><div class="gold" style="font-weight:bold">未鑑定のカード ×${R.lootN} を持ち帰った</div><div class="dim" style="font-size:12px">倉庫で鑑定できる</div></div>
         <button class="btn primary" data-act="toStash">倉庫で鑑定する</button>` : ''}
         <button class="btn ${R.lootN ? '' : 'primary'}" data-act="toTitle">タイトルへ戻る</button>
       </div></div>`;
+    },
+    after() {
+      const R = FD.S.result;
+      if (R.lootN && !R.lootFx) { R.lootFx = true; setTimeout(() => UI.dropFx(document.querySelector('.lootitem'), R.lootN), 600); }
     },
   };
   A.toStash = () => { FD.sfx('tap'); FD.clearRun(); UI.go('stash'); };

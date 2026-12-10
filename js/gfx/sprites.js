@@ -550,11 +550,16 @@
   ic('chest', { a: '#5a3a1a', b: '#b07a3a', c: '#f0c040' }, ['..........', '.aaaaaaaa.', 'abbbbbbbba', 'abbbbbbbba', 'aaaacaaaaa', 'abbbccbbba', 'abbbbbbbba', 'abbbbbbbba', 'aaaaaaaaaa', '..........']);
   ic('drum', { a: '#8a3020', b: '#e0c090', c: '#c06040' }, ['.bbbbbbb..', 'baaaaaaab.', 'bcbcbcbcb.', 'bbcbcbcbb.', 'bcbcbcbcb.', 'bbcbcbcbb.', 'baaaaaaab.', '.bbbbbbb..', '..........', '..........']);
   ic('glasses', { a: '#d0d0e0', b: '#80c0ff' }, ['..........', '..........', 'aaaa..aaaa', 'abba..abba', 'abbaaaabba', 'abba..abba', 'aaaa..aaaa', '..........', '..........', '..........']);
+  ic('axe', { a: '#d8e0f0', b: '#8a5a2a', c: '#ffffff' }, ['..aaa.....', '.aaaab....', 'aaaa.b....', 'caaa..b...', '.ca....b..', '.......b..', '........b.', '........b.', '.........b', '..........']);
+  ic('moon', { a: '#f0e8b0', b: '#c0b070' }, ['...aaa....', '..aab.....', '.aab......', '.aab......', '.aab......', '.aab......', '.aab......', '..aab.....', '...aaa....', '..........']);
+  ic('bow', { a: '#a06a30', b: '#e0e0e0', c: '#d0d8e8' }, ['.aab......', 'a..b......', 'a..b......', 'a..b......', 'a..bcccccc', 'a..b......', 'a..b......', 'a..b......', '.aab......', '..........']);
+  ic('scroll', { a: '#f0e0b0', b: '#b08a50', c: '#6a4a2a' }, ['.bbbbbbbb.', '.baaaaaab.', '..acccca..', '..aaaaaa..', '..acccca..', '..aaaaaa..', '..accaaa..', '.baaaaaab.', '.bbbbbbbb.', '..........']);
+  ic('rune', { a: '#6a6a80', b: '#8ac8ff' }, ['..aaaaaa..', '.aaaaaaaa.', '.aaabbaaa.', '.aabaabaa.', '.aaabbaaa.', '.aaaabaaa.', '.aaabaaaa.', '.aaaabaaa.', '.aaaaaaaa.', '..........']);
   ic('up', { a: '#e85b4a' }, ['....a.....', '...aaa....', '..aaaaa...', '.aaaaaaa..', 'aaaaaaaaa.', '...aaa....', '...aaa....', '...aaa....', '...aaa....', '..........']);
   // 別名
   const AL = { shieldbash: ['shield'], arc: ['sword', { a: '#ffe0a0' }], armor: ['shield', { b: '#8a9ab8' }], castle: ['shield', { b: '#6a6a80' }], ward: ['shield', { a: '#8ab4ff', b: '#2a3a8a', c: '#8ae0ff' }],
     roar: ['boom', { a: '#9b7de0', b: '#c0a0ff', c: '#ffffff' }], swordbig: ['sword', { a: '#ffd0a0', c: '#e03040' }], bulb: ['star'], daggers: ['swords', { a: '#dde4f0', b: '#6a4a2a' }],
-    poisondagger: ['dagger', { a: '#8ae06a' }], wing: ['feather', { a: '#c0c0d0', b: '#ffffff' }], amulet: ['gem', { a: '#2a8a6a', b: '#70e0a0' }], buff: ['up'] };
+    poisondagger: ['dagger', { a: '#8ae06a' }], wing: ['feather', { a: '#c0c0d0', b: '#ffffff' }], amulet: ['gem', { a: '#2a8a6a', b: '#70e0a0' }], buff: ['up'], holyaxe: ['axe', { a: '#ffe8a0', c: '#ffffff' }], sigil: ['rune', { a: '#7a6a40', b: '#ffe080' }], toxic: ['cloud', { a: '#80e040' }] };
   for (const k in AL) { const [base, pal] = AL[k]; IC[k] = { pal: Object.assign({}, IC[base].pal, pal || {}), rows: IC[base].rows }; }
 
   // ===== 描画 =====
@@ -717,5 +722,116 @@
     }
     bcache[key] = off;
     ctx.drawImage(off, 0, 0);
+  };
+})();
+
+// ===== カードの絵（背景・模様・図柄を手続き的に描く） =====
+// 種類（攻撃/技能/能力）で背景の構図、職業で色、効果（火傷・毒・ドロー等）で模様が変わる
+(function () {
+  'use strict';
+  const SKY = {
+    knight: ['#26121a', '#3a1c24', '#542a30', '#7a3c3c'],
+    mage: ['#10142e', '#18204a', '#22306a', '#34488e'],
+    rogue: ['#0a1a14', '#12281e', '#1c3a2c', '#2a5440'],
+    priest: ['#241c10', '#3a2e18', '#56462a', '#7a6a40'],
+    neutral: ['#16161e', '#22222e', '#30303e', '#444456'],
+    status: ['#18181e', '#24242c', '#30303a', '#3e3e4a'],
+    curse: ['#12060e', '#1e0a18', '#2c1024', '#401834'],
+  };
+  const ACC = { knight: '#ff8a6a', mage: '#8ac8ff', rogue: '#8af0b0', priest: '#ffe8a0', neutral: '#d0d0e0', status: '#a0a0b0', curse: '#d060c0' };
+  const artCache = {};
+  const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  // カードの効果から模様の種類を拾う
+  FD.cardMotifs = function (d) {
+    const m = [];
+    const has = (op, k) => d.fx.some(f => f[0] === op && (k === undefined || f[1] === k || f[2] === k));
+    if (has('apply', 'burn') || /burn|fire|flame|combust|phoenix|heat/.test(d.id)) m.push('fire');
+    if (has('apply', 'poison') || /poison|venom|corrode|bane/.test(d.id)) m.push('poison');
+    if (/frost|ice|glacier|chill|cold/.test(d.id) || has('self', 'chillAura')) m.push('ice');
+    if (has('heal') || has('self', 'grace') || has('self', 'regen')) m.push('heal');
+    if (has('draw')) m.push('cards');
+    if (has('energy')) m.push('spark');
+    if (has('self', 'str') || has('apply', 'vuln')) m.push('rage');
+    if (has('gauge')) m.push('star');
+    if (has('shiv') || /shiv|knife|dagger/.test(d.id)) m.push('knives');
+    if (d.exhaust) m.push('smoke');
+    return m.slice(0, 3);
+  };
+  FD.drawCardArt = function (cv) {
+    const ds = cv.dataset;
+    const key = [ds.cart, ds.cid, ds.ccls, ds.ctype, ds.motif, cv.width, cv.height].join('|');
+    const out = cv.getContext('2d');
+    if (artCache[key]) { out.clearRect(0, 0, cv.width, cv.height); out.drawImage(artCache[key], 0, 0); return; }
+    const off = document.createElement('canvas'); off.width = cv.width; off.height = cv.height;
+    const S = Math.floor(cv.width / 22), W = 22, H = Math.floor(cv.height / S);
+    const g = off.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    let seed = hash(ds.cart + ':' + (ds.cid || ''));
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    const px = (x, y, c, w, h) => { g.fillStyle = c; g.fillRect(Math.floor(x) * S, Math.floor(y) * S, (w || 1) * S, (h || 1) * S); };
+    const cls = SKY[ds.ccls] ? ds.ccls : 'neutral';
+    const sky = SKY[cls], acc = ACC[cls];
+    const cx = Math.floor(W / 2), cy = Math.floor(H / 2);
+    // 背景：縦の4段グラデーション
+    for (let i = 0; i < 4; i++) px(0, Math.floor(H * i / 4), sky[i], W, Math.ceil(H / 4) + 1);
+    const type = ds.ctype;
+    g.globalAlpha = 0.55;
+    if (type === 'attack') {
+      // 斜めの斬撃線と地面
+      for (let k = 0; k < 3; k++) {
+        const x0 = Math.floor(rnd() * W);
+        for (let t = 0; t < H; t++) if ((t + k) % 2 === 0) px(x0 + t - H / 2, t, k === 1 ? acc : sky[3]);
+      }
+      px(0, H - 2, sky[0], W, 2);
+    } else if (type === 'skill') {
+      // 盾の光輪（同心の輪）
+      for (let r = 7; r >= 3; r -= 2) for (let a = 0; a < 40; a++) {
+        const t = a / 40 * Math.PI * 2;
+        px(cx + Math.round(Math.cos(t) * r * 1.4), cy + Math.round(Math.sin(t) * r * 0.8), r === 5 ? acc : sky[3]);
+      }
+    } else if (type === 'power') {
+      // 中心から放射する光
+      for (let a = 0; a < 12; a++) {
+        const t = a / 12 * Math.PI * 2 + 0.2;
+        for (let r = 4; r < W; r += 1.5) if (a % 2 === 0 || r < 8) px(cx + Math.cos(t) * r, cy + Math.sin(t) * r * 0.7, a % 4 === 0 ? acc : sky[3]);
+      }
+    } else {
+      for (let i = 0; i < W * H / 6; i++) px(rnd() * W, rnd() * H, sky[0]);
+    }
+    g.globalAlpha = 1;
+    // 星屑（カードごとに配置が違う）
+    for (let i = 0; i < 5; i++) px(rnd() * W, rnd() * H * 0.6, i % 2 ? sky[3] : acc);
+    // 効果の模様
+    (ds.motif ? ds.motif.split(',') : []).forEach(m => {
+      if (m === 'fire') for (let x = 0; x < W; x++) { const h = 1 + Math.floor(rnd() * 3); px(x, H - h, h > 2 ? '#ffd040' : '#ff7020', 1, h); if (rnd() < .3) px(x, H - h - 1, '#ff4010'); }
+      else if (m === 'poison') for (let i = 0; i < 6; i++) { const x = rnd() * W, y = H * .4 + rnd() * H * .6; px(x, y, '#80e040'); if (i % 2) px(x + 1, y - 1, '#c0ff80'); }
+      else if (m === 'ice') for (let i = 0; i < 3; i++) { const x = 2 + rnd() * (W - 4), y = 1 + rnd() * (H - 3); px(x, y, '#e0f4ff'); px(x - 1, y, '#80c8ff'); px(x + 1, y, '#80c8ff'); px(x, y - 1, '#80c8ff'); px(x, y + 1, '#80c8ff'); }
+      else if (m === 'heal') for (let i = 0; i < 3; i++) { const x = 1 + rnd() * (W - 2), y = 1 + rnd() * (H - 2); px(x, y, '#a0ffa0'); px(x - 1, y, '#50c060'); px(x + 1, y, '#50c060'); px(x, y - 1, '#50c060'); px(x, y + 1, '#50c060'); }
+      else if (m === 'cards') { px(1, 1, '#e8e0c8', 2, 3); px(W - 3, 1, '#e8e0c8', 2, 3); px(1, 2, '#a08060'); px(W - 2, 2, '#a08060'); }
+      else if (m === 'spark') for (let i = 0; i < 4; i++) { const x = rnd() * W, y = rnd() * H; px(x, y, '#fff080'); px(x + 1, y + 1, '#ffc020'); }
+      else if (m === 'rage') for (let i = 0; i < 3; i++) { const x = 1 + rnd() * (W - 2), y = 2 + rnd() * (H - 3); px(x, y, '#ff5040'); px(x - 1, y + 1, '#c02020'); px(x + 1, y + 1, '#c02020'); px(x, y + 1, '#ff5040', 1, 2); }
+      else if (m === 'star') for (let i = 0; i < 3; i++) { const x = 1 + rnd() * (W - 2), y = 1 + rnd() * (H - 2); px(x, y, '#ffd0ff'); px(x - 1, y, '#c060e0'); px(x + 1, y, '#c060e0'); px(x, y - 1, '#c060e0'); px(x, y + 1, '#c060e0'); }
+      else if (m === 'knives') for (let i = 0; i < 3; i++) { const x = rnd() * (W - 3), y = rnd() * (H - 1); px(x, y, '#d8e0f0', 2, 1); px(x + 2, y, '#6a4a2a'); }
+      else if (m === 'smoke') { g.globalAlpha = .4; for (let i = 0; i < 8; i++) px(rnd() * W, rnd() * H * .5, '#a0a0b0', 2, 1); g.globalAlpha = 1; }
+    });
+    // 図柄の後光
+    g.globalAlpha = 0.35;
+    for (let y = -6; y <= 6; y++) for (let x = -7; x <= 7; x++) if (x * x / 49 + y * y / 36 <= 1) px(cx + x, cy + y, acc);
+    g.globalAlpha = 1;
+    // 図柄（10x10アイコンを等倍の論理ドットで中央に）
+    const base = FD.iconBase(ds.cart, null);
+    if (base) {
+      const bw = base.width * S, bh = base.height * S;
+      g.drawImage(base, Math.floor((cv.width - bw) / 2 / S) * S, Math.floor((cv.height - bh) / 2 / S) * S, bw, bh);
+    }
+    // 枠の内側の影
+    g.globalAlpha = 0.5; px(0, 0, '#000', W, 1); px(0, 0, '#000', 1, H); g.globalAlpha = 0.25; px(0, H - 1, '#fff', W, 1); g.globalAlpha = 1;
+    artCache[key] = off;
+    out.clearRect(0, 0, cv.width, cv.height); out.drawImage(off, 0, 0);
+  };
+  const old = FD.paintAll;
+  FD.paintAll = function (root) {
+    old(root);
+    (root || document).querySelectorAll('canvas[data-cart]').forEach(FD.drawCardArt);
   };
 })();

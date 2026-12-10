@@ -381,3 +381,112 @@ h2 { font-size: 20px; text-shadow: 2px 2px 0 var(--line); }
 .reveal.g2 { filter: drop-shadow(0 0 8px #ffd04088); }
 .reveal.g3 { filter: drop-shadow(0 0 14px #ff9a40); }
 @keyframes reveal { 0% { transform: rotateY(90deg) scale(.7); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+/* ===== カードの見た目（種類で形、職業で名札の色、希少度で枠） ===== */
+.card { --fr: #2a1c10; --rib: #3a2a1a; }
+.card.k-knight { --rib: linear-gradient(90deg, #5a1a1a, #8a3028, #5a1a1a); }
+.card.k-mage { --rib: linear-gradient(90deg, #1a2050, #2e4088, #1a2050); }
+.card.k-rogue { --rib: linear-gradient(90deg, #103020, #1e5038, #103020); }
+.card.k-priest { --rib: linear-gradient(90deg, #4a3a14, #7a6428, #4a3a14); }
+.card.k-neutral { --rib: linear-gradient(90deg, #2a2a38, #44445a, #2a2a38); }
+.card.k-status, .card.k-curse { --rib: rgba(0,0,0,.35); }
+.card .cname { background: var(--rib); width: calc(100% + 2px); text-align: center; padding: 0 2px; box-shadow: 0 1px 0 rgba(0,0,0,.5); }
+.card .art { width: 66px; height: 39px; background: #000; box-shadow: 0 0 0 1px rgba(0,0,0,.7), 0 0 0 2px rgba(255,255,255,.15); }
+.card .art canvas { width: 66px; height: 39px; }
+.card.big .art { width: 88px; height: 52px; }
+.card.big .art canvas { width: 88px; height: 52px; }
+/* 種類ごとの形：アタック＝角ばった剣の札、スキル＝下が丸い盾、パワー＝上がアーチ */
+.card.t-attack { border-radius: 1px; }
+.card.t-attack::before { content: ""; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; margin-left: -4px; transform: rotate(45deg); background: #c0c8d8; box-shadow: 0 0 0 2px var(--line); pointer-events: none; }
+.card.t-skill { border-radius: 3px 3px 40% 40% / 3px 3px 16px 16px; padding-bottom: 8px; }
+.card.t-power { border-radius: 40% 40% 3px 3px / 14px 14px 3px 3px; padding-top: 6px; }
+.card.t-power .cname { border-radius: 8px 8px 0 0; }
+.card.r-uncommon::after, .card.r-rare::after, .card.r-common::after, .card.r-starter::after { content: ""; position: absolute; inset: 2px; pointer-events: none; border-radius: inherit; }
+.card.r-starter::after, .card.r-common::after { box-shadow: inset 0 0 0 1px rgba(255,230,180,.25); }
+.card.r-uncommon::after { box-shadow: inset 0 0 0 1px #9ad0ff, inset 0 0 6px rgba(150,200,255,.35); }
+.card.r-rare { box-shadow: 0 0 0 2px var(--line), 0 0 0 3px #f0c040; }
+.card.r-rare::after { box-shadow: inset 0 0 0 2px #f0c040, inset 0 0 8px rgba(255,210,80,.5); }
+.card.r-rare.t-attack::before { background: #f0c040; }
+/* 等級：魔法＝青い光、レア＝金の光沢、ユニーク＝虹色の揺らめき */
+.card.g1 { box-shadow: 0 0 0 2px var(--line), 0 0 8px #4a90ff; }
+.card.g2 { box-shadow: 0 0 0 2px #ffd040, 0 0 10px #ffd04099; }
+.card.g3 { box-shadow: 0 0 0 2px #ff9a40, 0 0 12px #ff9a40cc; }
+.card .holo { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; mix-blend-mode: screen; opacity: .35;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,240,180,.9) 45%, transparent 60%) 0 0 / 300% 100%; animation: sheen 3.2s linear infinite; }
+.card.g3 .holo { opacity: .4;
+  background: linear-gradient(115deg, #ff4a4a, #ffb040, #fff060, #50ff90, #40c0ff, #b060ff, #ff4a9a, #ff4a4a) 0 0 / 300% 100%; animation: sheen 4s linear infinite; }
+@keyframes sheen { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+.card.sel .holo, .hand .card .holo { animation-duration: 6s; }
+/* 刻印の印 */
+.card .ins { position: absolute; right: -5px; top: 18px; display: flex; flex-direction: column; gap: 2px; pointer-events: none; z-index: 2; }
+.card .ins i { font-style: normal; width: 13px; height: 13px; font-size: 9px; line-height: 13px; text-align: center; font-weight: bold; color: #fff; background: #3a5aa8; box-shadow: 0 0 0 1px var(--line); border-radius: 2px; }
+.card.g2 .ins i { background: #a07a10; }
+.card .ins i.uq { background: #d86a10; border-radius: 50%; }
+.card.big .ins { right: -6px; top: 22px; }
+.card.big .ins i { width: 15px; height: 15px; font-size: 10px; line-height: 15px; }
+.card.card.sel { box-shadow: 0 0 0 2px var(--line), 0 0 0 4px var(--gold), 0 6px 12px rgba(0,0,0,.6); }
+.card.card.big.chosen { box-shadow: 0 0 0 2px var(--line), 0 0 0 5px var(--gold); }
+.card .cname { padding-left: 11px; padding-right: 3px; }
+.card.big .cname { padding-left: 15px; }
+
+/* ===== 鑑定の演出 ===== */
+#appr { position: fixed; inset: 0; z-index: 88; background: radial-gradient(circle at 50% 40%, #2a1a4a, #08050f 75%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px 8px calc(12px + var(--safe-b)); overflow-y: auto; }
+#appr.shake { animation: apshake .45s; }
+@keyframes apshake { 20% { transform: translate(-5px, 3px); } 40% { transform: translate(5px, -3px); } 60% { transform: translate(-3px, -2px); } 80% { transform: translate(3px, 2px); } }
+.ap-title { font-size: 18px; font-weight: bold; color: var(--gold); letter-spacing: .2em; text-shadow: 2px 2px 0 var(--line); }
+.ap-hint { font-size: 12px; color: var(--dim); }
+.ap-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 12px; max-width: 400px; }
+.ap-btns { display: flex; gap: 8px; width: 100%; max-width: 360px; }
+.ap-btns .btn { flex: 1; }
+.flip { width: 100px; height: 146px; perspective: 600px; cursor: pointer; animation: dealin .4s backwards; }
+.flip:nth-child(2) { animation-delay: .08s; } .flip:nth-child(3) { animation-delay: .16s; } .flip:nth-child(4) { animation-delay: .24s; } .flip:nth-child(5) { animation-delay: .32s; } .flip:nth-child(6) { animation-delay: .4s; }
+@keyframes dealin { from { transform: translateY(60px) scale(.7); opacity: 0; } }
+.flip .fin { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.3,1.4,.6,1); }
+.flip.open .fin { transform: rotateY(180deg); }
+.flip .fface { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip .ffront { transform: rotateY(180deg); }
+.flip .ffront .card { position: relative; }
+.cback { width: 100%; height: 100%; border-radius: 4px; box-shadow: 0 0 0 2px var(--line), inset 0 0 0 3px #c8a040, inset 0 0 0 5px #3a2050;
+  background: repeating-linear-gradient(45deg, #2a1648 0 6px, #34205a 6px 12px), #2a1648; display: flex; align-items: center; justify-content: center; }
+.cbk-in { width: 70px; height: 100px; border: 2px solid #c8a04088; border-radius: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #1a0e2ecc; font-size: 11px; color: #e8d8a0; letter-spacing: .1em; }
+/* めくる前の光（等級で色が違う） */
+.flip.gl1:not(.open) .cback { animation: glow1 1.6s ease-in-out infinite; }
+.flip.gl2:not(.open) .cback { animation: glow2 1.2s ease-in-out infinite; }
+.flip.gl3:not(.open) { animation: dealin .4s backwards, wobble .5s .5s ease-in-out infinite; }
+.flip.gl3:not(.open) .cback { animation: glow3 .8s ease-in-out infinite; }
+@keyframes glow1 { 50% { box-shadow: 0 0 0 2px var(--line), inset 0 0 0 3px #c8a040, inset 0 0 0 5px #3a2050, 0 0 14px 3px #4a90ff; } }
+@keyframes glow2 { 50% { box-shadow: 0 0 0 2px var(--line), inset 0 0 0 3px #ffe080, inset 0 0 0 5px #3a2050, 0 0 18px 5px #ffd040; } }
+@keyframes glow3 { 50% { box-shadow: 0 0 0 2px var(--line), inset 0 0 0 3px #ffb060, inset 0 0 0 5px #3a2050, 0 0 22px 8px #ff8a30; } }
+@keyframes wobble { 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
+.pt { position: absolute; width: 5px; height: 5px; box-shadow: 0 0 0 1px rgba(0,0,0,.4); animation: ptfly .9s ease-out forwards; }
+@keyframes ptfly { to { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; } }
+.ap-flash { position: absolute; inset: 0; background: #fff4d0; pointer-events: none; animation: apflash .7s forwards; }
+@keyframes apflash { from { opacity: .9; } to { opacity: 0; } }
+.ap-banner { position: fixed; left: 0; right: 0; top: 18%; z-index: 2; text-align: center; pointer-events: none; padding: 10px 0;
+  background: linear-gradient(90deg, transparent, #4a1a08ee 20%, #4a1a08ee 80%, transparent); color: #ffd890; font-size: 20px; font-weight: 900;
+  text-shadow: 2px 2px 0 var(--line), 0 0 10px #ff8a30; animation: bannerin 2.2s forwards; display: flex; flex-direction: column; gap: 2px; }
+.ap-banner small { font-size: 11px; color: #ffb060; letter-spacing: .3em; text-shadow: 1px 1px 0 var(--line); }
+@keyframes bannerin { 0% { transform: scaleX(0); opacity: 0; } 12% { transform: scaleX(1); opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+.ap-btns .btn { font-size: 14px; padding-left: 4px; padding-right: 4px; }
+
+/* ===== ルートの印 ===== */
+.map svg .route { stroke: #50e0ff; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 2 8; filter: drop-shadow(0 0 3px #50e0ff); animation: routeflow 1s linear infinite; }
+@keyframes routeflow { to { stroke-dashoffset: -10; } }
+.node.marked { box-shadow: 0 0 0 3px #50e0ff, 0 0 10px #50e0ff99; }
+.node .flag { position: absolute; right: -6px; top: -10px; width: 14px; height: 16px; pointer-events: none;
+  background: linear-gradient(#50e0ff, #50e0ff) 1px 0 / 2px 16px no-repeat, linear-gradient(#ff5050, #ff5050) 3px 1px / 10px 7px no-repeat; filter: drop-shadow(1px 1px 0 #000); }
+.mapclr { position: absolute; right: 8px; top: 86px; z-index: 5; width: auto; padding: 4px 10px; font-size: 12px; }
+
+/* ===== ドロップ演出 ===== */
+.dropfx { position: absolute; width: 0; height: 0; }
+.dropfx .dcard { position: absolute; left: -32px; top: -46px; width: 64px; height: 92px; }
+.dropfx .cbk-in { width: 44px; height: 64px; border-radius: 24px; }
+.dropfx .drays { position: absolute; left: -110px; top: -110px; width: 220px; height: 220px; border-radius: 50%; opacity: 0;
+  background: repeating-conic-gradient(#ffd04066 0 10deg, transparent 10deg 30deg); -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); }
+.dropfx.landed .drays { opacity: 1; transition: opacity .2s; animation: spin 4s linear infinite; }
+.dropfx.landed .cback { box-shadow: 0 0 0 2px var(--line), inset 0 0 0 3px #ffe080, inset 0 0 0 5px #3a2050, 0 0 20px 6px #ffd040; }
+.dropfx .dlabel { position: absolute; left: -100px; width: 200px; top: 56px; text-align: center; font-weight: 900; font-size: 16px; color: #ffe080; text-shadow: 2px 2px 0 var(--line); opacity: 0; }
+.dropfx.landed .dlabel { opacity: 1; transition: opacity .2s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.ritem.pulse { animation: ritpulse .6s 2; }
+@keyframes ritpulse { 50% { box-shadow: 0 0 0 2px var(--gold), 0 0 14px var(--gold); } }
