@@ -37,7 +37,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   if (process.env.FINAL) {
     await page.evaluate(() => {
       const S = FD.S; S.act = 3; S.boss = ['demonlord']; S.maxHp = S.hp = 400;
-      const n = S.map.rows[6][0]; S.pos = { r: 6, c: n.c }; S.visited.push('6,' + n.c);
+      const rr = S.map.rows.length - 2, n = S.map.rows[rr][0]; S.pos = { r: rr, c: n.c }; S.visited.push(rr + ',' + n.c);
       for (let i = 0; i < 4; i++) FD.addCardToDeck('k_heavy', 1);
       FD.saveRun(); FD.UI.render();
     });

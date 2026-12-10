@@ -550,11 +550,16 @@
   ic('chest', { a: '#5a3a1a', b: '#b07a3a', c: '#f0c040' }, ['..........', '.aaaaaaaa.', 'abbbbbbbba', 'abbbbbbbba', 'aaaacaaaaa', 'abbbccbbba', 'abbbbbbbba', 'abbbbbbbba', 'aaaaaaaaaa', '..........']);
   ic('drum', { a: '#8a3020', b: '#e0c090', c: '#c06040' }, ['.bbbbbbb..', 'baaaaaaab.', 'bcbcbcbcb.', 'bbcbcbcbb.', 'bcbcbcbcb.', 'bbcbcbcbb.', 'baaaaaaab.', '.bbbbbbb..', '..........', '..........']);
   ic('glasses', { a: '#d0d0e0', b: '#80c0ff' }, ['..........', '..........', 'aaaa..aaaa', 'abba..abba', 'abbaaaabba', 'abba..abba', 'aaaa..aaaa', '..........', '..........', '..........']);
+  ic('axe', { a: '#d8e0f0', b: '#8a5a2a', c: '#ffffff' }, ['..aaa.....', '.aaaab....', 'aaaa.b....', 'caaa..b...', '.ca....b..', '.......b..', '........b.', '........b.', '.........b', '..........']);
+  ic('moon', { a: '#f0e8b0', b: '#c0b070' }, ['...aaa....', '..aab.....', '.aab......', '.aab......', '.aab......', '.aab......', '.aab......', '..aab.....', '...aaa....', '..........']);
+  ic('bow', { a: '#a06a30', b: '#e0e0e0', c: '#d0d8e8' }, ['.aab......', 'a..b......', 'a..b......', 'a..b......', 'a..bcccccc', 'a..b......', 'a..b......', 'a..b......', '.aab......', '..........']);
+  ic('scroll', { a: '#f0e0b0', b: '#b08a50', c: '#6a4a2a' }, ['.bbbbbbbb.', '.baaaaaab.', '..acccca..', '..aaaaaa..', '..acccca..', '..aaaaaa..', '..accaaa..', '.baaaaaab.', '.bbbbbbbb.', '..........']);
+  ic('rune', { a: '#6a6a80', b: '#8ac8ff' }, ['..aaaaaa..', '.aaaaaaaa.', '.aaabbaaa.', '.aabaabaa.', '.aaabbaaa.', '.aaaabaaa.', '.aaabaaaa.', '.aaaabaaa.', '.aaaaaaaa.', '..........']);
   ic('up', { a: '#e85b4a' }, ['....a.....', '...aaa....', '..aaaaa...', '.aaaaaaa..', 'aaaaaaaaa.', '...aaa....', '...aaa....', '...aaa....', '...aaa....', '..........']);
   // 別名
   const AL = { shieldbash: ['shield'], arc: ['sword', { a: '#ffe0a0' }], armor: ['shield', { b: '#8a9ab8' }], castle: ['shield', { b: '#6a6a80' }], ward: ['shield', { a: '#8ab4ff', b: '#2a3a8a', c: '#8ae0ff' }],
     roar: ['boom', { a: '#9b7de0', b: '#c0a0ff', c: '#ffffff' }], swordbig: ['sword', { a: '#ffd0a0', c: '#e03040' }], bulb: ['star'], daggers: ['swords', { a: '#dde4f0', b: '#6a4a2a' }],
-    poisondagger: ['dagger', { a: '#8ae06a' }], wing: ['feather', { a: '#c0c0d0', b: '#ffffff' }], amulet: ['gem', { a: '#2a8a6a', b: '#70e0a0' }], buff: ['up'] };
+    poisondagger: ['dagger', { a: '#8ae06a' }], wing: ['feather', { a: '#c0c0d0', b: '#ffffff' }], amulet: ['gem', { a: '#2a8a6a', b: '#70e0a0' }], buff: ['up'], holyaxe: ['axe', { a: '#ffe8a0', c: '#ffffff' }], sigil: ['rune', { a: '#7a6a40', b: '#ffe080' }], toxic: ['cloud', { a: '#80e040' }] };
   for (const k in AL) { const [base, pal] = AL[k]; IC[k] = { pal: Object.assign({}, IC[base].pal, pal || {}), rows: IC[base].rows }; }
 
   // ===== 描画 =====

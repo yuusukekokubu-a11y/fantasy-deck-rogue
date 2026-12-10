@@ -521,7 +521,7 @@
     },
     after() {
       const R = FD.S.result;
-      if (R.lootN && !R.lootFx) { R.lootFx = true; FD.saveRun(); setTimeout(() => UI.dropFx(document.querySelector('.lootitem'), R.lootN), 600); }
+      if (R.lootN && !R.lootFx) { R.lootFx = true; setTimeout(() => UI.dropFx(document.querySelector('.lootitem'), R.lootN), 600); }
     },
   };
   A.toStash = () => { FD.sfx('tap'); FD.clearRun(); UI.go('stash'); };

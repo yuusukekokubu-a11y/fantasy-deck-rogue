@@ -50,6 +50,10 @@
   c('k_heavyblade', '重刃', 'knight', A, 'uncommon', 2, E, [['special', 'heavy', 14]], { fx: [['special', 'heavy', 18]] }, { art: 'swordbig' });
   c('k_sweep', '連続薙ぎ', 'knight', A, 'common', 2, ALL, [['dmg', 5, 2]], { fx: [['dmg', 7, 2]] }, { art: 'arc' });
   c('k_pommel', '柄打ち', 'knight', A, 'common', 1, E, [['dmg', 9], ['draw', 1]], { fx: [['dmg', 11], ['draw', 1]] }, { art: 'sword' });
+  c('k_axe', '戦斧', 'knight', A, 'common', 2, E, [['dmg', 12], ['apply', 'vuln', 1]], { fx: [['dmg', 16], ['apply', 'vuln', 2]] }, { art: 'axe' });
+  c('k_rally', '鼓舞', 'knight', S, 'uncommon', 1, N, [['self', 'str', 1], ['block', 6]], { fx: [['self', 'str', 2], ['block', 8]] }, { art: 'drum' });
+  c('k_bulwark', '鉄壁の構え', 'knight', S, 'common', 1, N, [['block', 6], ['self', 'thorns', 2]], { fx: [['block', 9], ['self', 'thorns', 3]] }, { art: 'armor' });
+  c('k_execute', '処刑斬', 'knight', A, 'rare', 2, E, [['special', 'execute', 14]], { fx: [['special', 'execute', 19]] }, { art: 'axe' });
 
   // ===== 魔導士 =====
   c('m_bolt', '魔弾', 'mage', A, 'starter', 1, E, [['dmg', 6]], { fx: [['dmg', 9]] }, { art: 'orb' });
@@ -91,6 +95,10 @@
   c('m_beam', '魔光線', 'mage', A, 'uncommon', -1, E, [['dmg', 9, 'X']], { fx: [['dmg', 12, 'X']] }, { art: 'orb' });
   c('m_archmage', '大魔導', 'mage', P, 'rare', 3, N, [['self', 'mana', 1], ['self', 'wisdom', 1]], { cost: 2 }, { art: 'crown' });
   c('m_drain', 'マナ吸収', 'mage', A, 'uncommon', 1, E, [['dmg', 7], ['energy', 1]], { fx: [['dmg', 10], ['energy', 1]] }, { art: 'swirl' });
+  c('m_moon', '月光', 'mage', S, 'common', 1, N, [['block', 7], ['draw', 1]], { fx: [['block', 10], ['draw', 1]] }, { art: 'moon' });
+  c('m_flare', '閃光弾', 'mage', A, 'common', 1, ALL, [['dmg', 4], ['apply', 'weak', 1]], { fx: [['dmg', 6], ['apply', 'weak', 1]] }, { art: 'boom' });
+  c('m_rune', '魔法陣', 'mage', P, 'uncommon', 2, N, [['self', 'firePow', 1], ['self', 'chillAura', 1]], { cost: 1 }, { art: 'rune' });
+  c('m_tome', '禁書', 'mage', S, 'rare', 0, N, [['loseHp', 3], ['draw', 3]], { fx: [['loseHp', 3], ['draw', 4]] }, { art: 'scroll', exhaust: true });
 
   // ===== 盗賊 =====
   c('r_stab', '短剣', 'rogue', A, 'starter', 1, E, [['dmg', 6]], { fx: [['dmg', 9]] }, { art: 'dagger' });
@@ -130,6 +138,10 @@
   c('r_caltrops', 'まきびし', 'rogue', P, 'uncommon', 1, N, [['self', 'thorns', 3]], { fx: [['self', 'thorns', 5]] }, { art: 'spike' });
   c('r_adrenaline', 'アドレナリン', 'rogue', S, 'rare', 0, N, [['energy', 1], ['draw', 2]], { fx: [['energy', 2], ['draw', 2]] }, { art: 'bolt', exhaust: true });
   c('r_poisonbomb', '毒爆弾', 'rogue', A, 'uncommon', 2, ALL, [['dmg', 5], ['apply', 'poison', 4]], { fx: [['dmg', 7], ['apply', 'poison', 5]] }, { art: 'boom' });
+  c('r_snipe', '狙撃', 'rogue', A, 'common', 1, E, [['dmg', 8], ['draw', 1]], { fx: [['dmg', 11], ['draw', 1]] }, { art: 'bow' });
+  c('r_toxicrain', '毒の雨', 'rogue', S, 'uncommon', 1, ALL, [['apply', 'poison', 4]], { fx: [['apply', 'poison', 6]] }, { art: 'toxic' });
+  c('r_moonblade', '月影の刃', 'rogue', A, 'uncommon', 1, E, [['dmg', 4, 3]], { fx: [['dmg', 5, 3]] }, { art: 'moon' });
+  c('r_secret', '秘伝書', 'rogue', P, 'rare', 1, N, [['self', 'accuracy', 2], ['self', 'dex', 1]], { fx: [['self', 'accuracy', 3], ['self', 'dex', 2]] }, { art: 'scroll' });
 
   // --- 追加：神官（奥義・回復・光の3軸） ---
   c('p_sermon', '説教', 'priest', S, 'common', 1, ALL, [['apply', 'weak', 1], ['gauge', 2]], { fx: [['apply', 'weak', 2], ['gauge', 2]] }, { art: 'book' });
@@ -142,6 +154,10 @@
   c('p_silent', '黙祷', 'priest', S, 'common', 0, N, [['gauge', 2]], { fx: [['gauge', 3]] }, { art: 'book', retain: true });
   c('p_cross', '十字斬', 'priest', A, 'uncommon', 2, E, [['dmg', 8, 2]], { fx: [['dmg', 11, 2]] }, { art: 'swords' });
   c('p_nova', '聖なる波動', 'priest', A, 'uncommon', 1, ALL, [['dmg', 4], ['heal', 2]], { fx: [['dmg', 6], ['heal', 3]] }, { art: 'swirl' });
+  c('p_moonprayer', '月の祈り', 'priest', S, 'common', 1, N, [['heal', 3], ['draw', 1], ['gauge', 1]], { fx: [['heal', 4], ['draw', 2], ['gauge', 1]] }, { art: 'moon', exhaust: true });
+  c('p_holyaxe', '聖斧', 'priest', A, 'common', 2, E, [['dmg', 13], ['gauge', 2]], { fx: [['dmg', 17], ['gauge', 2]] }, { art: 'holyaxe' });
+  c('p_sigil', '聖印', 'priest', P, 'uncommon', 2, N, [['self', 'radiance', 2], ['self', 'grace', 1]], { cost: 1 }, { art: 'sigil' });
+  c('p_scripture', '聖典', 'priest', S, 'rare', 1, N, [['draw', 2], ['energy', 1], ['gauge', 2]], { cost: 0 }, { art: 'scroll', exhaust: true });
 
   // ===== 共通（解放で出現） =====
   c('n_firstaid', '応急処置', 'neutral', S, 'common', 1, N, [['heal', 6]], { fx: [['heal', 9]] }, { art: 'heart', exhaust: true, lock: 1 });
