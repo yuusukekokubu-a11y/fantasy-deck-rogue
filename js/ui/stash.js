@@ -39,21 +39,90 @@
   };
   UI.isEquipped = uid => Object.values(FD.M.equip || {}).some(l => l.includes(uid));
 
-  // 鑑定・錬成の結果を「めくる」演出つきで見せる
-  UI.revealCard = function (c, title) {
-    FD.sfx(c.gr >= 2 ? 'buff' : 'card');
-    UI.modal(`<h3 class="center">${title}</h3><div class="reveal g${c.gr || 0}">${UI.lootDetailHtml(c)}</div>
-      ${title === '鑑定' && FD.M.unid.length ? `<button class="btn primary" data-mact="appraiseNext">続けて鑑定（残り${FD.M.unid.length}）</button>` : ''}`);
-    if (c.gr === 3) FD.sfx('ult');
+  // ===== 鑑定の演出：裏向きのカードを並べ、タップで1枚ずつめくる =====
+  // めくる前から等級で光の色が変わる（魔法＝青、レア＝金、ユニーク＝橙で震える）
+  UI.burst = function (x, y, color, n, spread) {
+    const layer = document.getElementById('fxlayer');
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('div');
+      const a = Math.random() * Math.PI * 2, r = (spread || 90) * (0.4 + Math.random() * 0.6);
+      p.className = 'pt';
+      p.style.cssText = `left:${x}px;top:${y}px;background:${Array.isArray(color) ? color[i % color.length] : color};--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r - 20}px;animation-delay:${Math.random() * 0.08}s`;
+      layer.appendChild(p);
+      setTimeout(() => p.remove(), 1100);
+    }
   };
+  UI.closeStage = function () { const el = document.getElementById('appr'); if (el) el.remove(); };
+  UI.appraiseStage = function (cards, title) {
+    UI.closeStage();
+    const el = document.createElement('div');
+    el.id = 'appr';
+    const back = `<div class="cback"><div class="cbk-in">${UI.icon('quest', 36)}<span>未鑑定</span></div></div>`;
+    el.innerHTML = `<div class="ap-title">${title}</div>
+      <div class="ap-grid">${cards.map((c, i) => `<div class="flip gl${c.gr || 0}" data-i="${i}"><div class="fin"><div class="fface fback">${back}</div><div class="fface ffront">${UI.cardHtml(c, { big: true })}</div></div></div>`).join('')}</div>
+      <div class="ap-hint">カードをタップしてめくる</div>
+      <div class="ap-btns"><button class="btn" data-ap="all">すべてめくる</button></div>`;
+    document.body.appendChild(el);
+    FD.paintAll(el);
+    let opened = 0, busy = false;
+    const finish = () => {
+      const M = FD.M, more = M.unid.length && M.stash.length < FD.STASH_MAX && title.startsWith('鑑定');
+      el.querySelector('.ap-hint').textContent = 'めくったカードをタップすると詳しく見られる';
+      el.querySelector('.ap-btns').innerHTML = (more ? `<button class="btn primary" data-ap="next">続けて鑑定（残り${M.unid.length}）</button>` : '') +
+        `<button class="btn ${more ? '' : 'primary'}" data-ap="done">倉庫へ</button>`;
+    };
+    const flip = i => {
+      const f = el.querySelector(`.flip[data-i="${i}"]`);
+      if (!f || f.classList.contains('open')) return;
+      const c = cards[i], gr = c.gr || 0;
+      f.classList.add('open');
+      FD.sfx('card');
+      setTimeout(() => {
+        const r = f.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+        if (gr === 1) { UI.burst(x, y, ['#6ab0ff', '#c0e0ff'], 10, 70); FD.sfx('block'); }
+        if (gr === 2) { UI.burst(x, y, ['#ffd040', '#fff0a0', '#ffffff'], 18, 100); FD.sfx('buff'); }
+        if (gr === 3) {
+          UI.burst(x, y, ['#ff9a40', '#ffd040', '#ff5a5a', '#ffffff', '#b060ff'], 34, 150);
+          FD.sfx('ult');
+          const fl = document.createElement('div'); fl.className = 'ap-flash'; el.appendChild(fl); setTimeout(() => fl.remove(), 700);
+          el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+          const bn = document.createElement('div'); bn.className = 'ap-banner';
+          bn.innerHTML = `<small>ユニーク</small>${esc(FD.cardName(c))}<small>${esc(FD.UNIQUE_AFFIXES[c.uq].t())}</small>`;
+          el.appendChild(bn); setTimeout(() => bn.remove(), 2200);
+        }
+      }, 260);
+      if (++opened === cards.length) setTimeout(finish, 300);
+    };
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-ap]');
+      if (b) {
+        const k = b.dataset.ap;
+        if (k === 'all') {
+          if (busy) return; busy = true;
+          cards.forEach((c, i) => setTimeout(() => flip(i), i * 380));
+        } else if (k === 'done') { FD.sfx('tap'); UI.closeStage(); UI.render(); }
+        else if (k === 'next') { UI.closeStage(); A.appraise(); }
+        return;
+      }
+      const f = e.target.closest('.flip');
+      if (!f) return;
+      if (f.classList.contains('open')) { FD.sfx('tap'); UI.modal(UI.lootDetailHtml(cards[+f.dataset.i])); }
+      else flip(+f.dataset.i);
+    });
+  };
+  // 互換：1枚だけ見せる
+  UI.revealCard = function (c, title) { UI.appraiseStage([c], title); };
   A.appraise = () => {
     const M = FD.M;
     if (!M.unid.length) { UI.toast('未鑑定のカードがない'); return; }
     if (M.stash.length >= FD.STASH_MAX) { FD.sfx('debuff'); UI.toast('倉庫がいっぱい。分解して空けよう'); return; }
-    const c = FD.appraise();
+    // 一度に最大6枚まで並べる
+    const n = Math.min(6, M.unid.length, FD.STASH_MAX - M.stash.length);
+    const cards = [];
+    for (let i = 0; i < n; i++) { const c = FD.appraise(); if (c) cards.push(c); }
     UI.render();
-    UI.mact.appraiseNext = () => A.appraise();
-    UI.revealCard(c, '鑑定');
+    FD.sfx('open');
+    UI.appraiseStage(cards, `鑑定（${cards.length}枚）`);
   };
   A.craftOpen = () => {
     const M = FD.M;
@@ -63,8 +132,9 @@
     UI.mact.craft = d => {
       const c = FD.craft(d.ch);
       if (!c) return;
+      UI.closeModal();
       UI.render();
-      UI.revealCard(c, '錬成');
+      UI.appraiseStage([c], '錬成');
     };
     UI.modal(`<h3>錬成するキャラ</h3><p class="dim" style="font-size:12px">魔石${FD.CRAFT_COST}個で、選んだキャラのカードをランダムに1枚作る。</p>
       ${FD.CHAR_ORDER.filter(ch => M.chars[ch]).map(ch => `<button class="btn" data-mact="craft" data-ch="${ch}">${FD.CHARS[ch].name}</button>`).join('')}`);

@@ -172,10 +172,16 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   if (unid) {
     await tap('[data-act="stash"]');
     await tap('[data-act="appraise"]');
-    await page.waitForTimeout(400);
-    await shot('101_appraise');
-    while (await page.locator('[data-mact="appraiseNext"]').count()) await tap('[data-mact="appraiseNext"]');
-    await tap('[data-mact="close"]');
+    await page.waitForTimeout(700);
+    await shot('101_appraise_back');
+    for (;;) {
+      await tap('[data-ap="all"]');
+      await page.waitForSelector('[data-ap="done"]', { timeout: 8000 });
+      await page.waitForTimeout(400);
+      await shot('101_appraise');
+      if (await page.locator('[data-ap="next"]').count()) { await tap('[data-ap="next"]'); await page.waitForTimeout(700); } else break;
+    }
+    await tap('[data-ap="done"]');
     await shot('102_stash');
     const salv = await page.evaluate(() => FD.M.stash.length);
     if (salv > 1) { await tap('[data-act="stashCard"]'); await tap('[data-mact="salvage"]'); if (await page.locator('[data-mact="_yes"]').count()) await tap('[data-mact="_yes"]'); }

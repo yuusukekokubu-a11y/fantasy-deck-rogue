@@ -428,3 +428,43 @@ h2 { font-size: 20px; text-shadow: 2px 2px 0 var(--line); }
 .card.card.big.chosen { box-shadow: 0 0 0 2px var(--line), 0 0 0 5px var(--gold); }
 .card .cname { padding-left: 11px; padding-right: 3px; }
 .card.big .cname { padding-left: 15px; }
+
+/* ===== 鑑定の演出 ===== */
+#appr { position: fixed; inset: 0; z-index: 88; background: radial-gradient(circle at 50% 40%, #2a1a4a, #08050f 75%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px 8px calc(12px + var(--safe-b)); overflow-y: auto; }
+#appr.shake { animation: apshake .45s; }
+@keyframes apshake { 20% { transform: translate(-5px, 3px); } 40% { transform: translate(5px, -3px); } 60% { transform: translate(-3px, -2px); } 80% { transform: translate(3px, 2px); } }
+.ap-title { font-size: 18px; font-weight: bold; color: var(--gold); letter-spacing: .2em; text-shadow: 2px 2px 0 var(--line); }
+.ap-hint { font-size: 12px; color: var(--dim); }
+.ap-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 12px; max-width: 400px; }
+.ap-btns { display: flex; gap: 8px; width: 100%; max-width: 360px; }
+.ap-btns .btn { flex: 1; }
+.flip { width: 100px; height: 146px; perspective: 600px; cursor: pointer; animation: dealin .4s backwards; }
+.flip:nth-child(2) { animation-delay: .08s; } .flip:nth-child(3) { animation-delay: .16s; } .flip:nth-child(4) { animation-delay: .24s; } .flip:nth-child(5) { animation-delay: .32s; } .flip:nth-child(6) { animation-delay: .4s; }
+@keyframes dealin { from { transform: translateY(60px) scale(.7); opacity: 0; } }
+.flip .fin { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.3,1.4,.6,1); }
+.flip.open .fin { transform: rotateY(180deg); }
+.flip .fface { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip .ffront { transform: rotateY(180deg); }
+.flip .ffront .card { position: relative; }
+.cback { width: 100%; height: 100%; border-radius: 4px; box-shadow: 0 0 0 2px var(--line), inset 0 0 0 3px #c8a040, inset 0 0 0 5px #3a2050;
+  background: repeating-linear-gradient(45deg, #2a1648 0 6px, #34205a 6px 12px), #2a1648; display: flex; align-items: center; justify-content: center; }
+.cbk-in { width: 70px; height: 100px; border: 2px solid #c8a04088; border-radius: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #1a0e2ecc; font-size: 11px; color: #e8d8a0; letter-spacing: .1em; }
+/* めくる前の光（等級で色が違う） */
+.flip.gl1:not(.open) .cback { animation: glow1 1.6s ease-in-out infinite; }
+.flip.gl2:not(.open) .cback { animation: glow2 1.2s ease-in-out infinite; }
+.flip.gl3:not(.open) { animation: dealin .4s backwards, wobble .5s .5s ease-in-out infinite; }
+.flip.gl3:not(.open) .cback { animation: glow3 .8s ease-in-out infinite; }
+@keyframes glow1 { 50% { box-shadow: 0 0 0 2px var(--line), inset 0 0 0 3px #c8a040, inset 0 0 0 5px #3a2050, 0 0 14px 3px #4a90ff; } }
+@keyframes glow2 { 50% { box-shadow: 0 0 0 2px var(--line), inset 0 0 0 3px #ffe080, inset 0 0 0 5px #3a2050, 0 0 18px 5px #ffd040; } }
+@keyframes glow3 { 50% { box-shadow: 0 0 0 2px var(--line), inset 0 0 0 3px #ffb060, inset 0 0 0 5px #3a2050, 0 0 22px 8px #ff8a30; } }
+@keyframes wobble { 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
+.pt { position: absolute; width: 5px; height: 5px; box-shadow: 0 0 0 1px rgba(0,0,0,.4); animation: ptfly .9s ease-out forwards; }
+@keyframes ptfly { to { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; } }
+.ap-flash { position: absolute; inset: 0; background: #fff4d0; pointer-events: none; animation: apflash .7s forwards; }
+@keyframes apflash { from { opacity: .9; } to { opacity: 0; } }
+.ap-banner { position: fixed; left: 0; right: 0; top: 18%; z-index: 2; text-align: center; pointer-events: none; padding: 10px 0;
+  background: linear-gradient(90deg, transparent, #4a1a08ee 20%, #4a1a08ee 80%, transparent); color: #ffd890; font-size: 20px; font-weight: 900;
+  text-shadow: 2px 2px 0 var(--line), 0 0 10px #ff8a30; animation: bannerin 2.2s forwards; display: flex; flex-direction: column; gap: 2px; }
+.ap-banner small { font-size: 11px; color: #ffb060; letter-spacing: .3em; text-shadow: 1px 1px 0 var(--line); }
+@keyframes bannerin { 0% { transform: scaleX(0); opacity: 0; } 12% { transform: scaleX(1); opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+.ap-btns .btn { font-size: 14px; padding-left: 4px; padding-right: 4px; }
