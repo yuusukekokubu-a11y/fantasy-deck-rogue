@@ -422,7 +422,7 @@
       R.newCards.forEach(id => unl.push(`カード「${FD.CARDS[id].name}」が出現するようになった`));
       R.newRelics.forEach(id => unl.push(`レリック「${FD.RELICS[id].name}」が出現するようになった`));
       return `<div class="scr"><div class="scroll pad">
-        <div class="result-title ${R.victory ? 'win' : 'lose'}">${R.victory ? '魔王討伐！' : '冒険の終わり'}</div>
+        <div class="result-title ${R.victory ? 'win' : 'lose'}">${R.victory ? (R.bossName ? esc(R.bossName) + '討伐！' : '魔王討伐！') : '冒険の終わり'}</div>
         <div class="illus">${R.victory ? UI.spr(FD.CHARS[S.char].spr, 120, { cls: 'bob' }) : UI.spr(FD.CHARS[S.char].spr, 120, { style: 'filter:grayscale(1) brightness(.6)' })}</div>
         <p class="center dim">${R.victory ? '世界に平和が戻った。あなたの名は語り継がれるだろう。' : `第${S.act}幕「${FD.ACT_NAMES[S.act]}」で力尽きた…`}</p>
         <div class="panel">

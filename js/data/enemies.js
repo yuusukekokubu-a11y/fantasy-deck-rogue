@@ -174,24 +174,67 @@
     pattern: ['slash', 'guard', 'flurry'] });
 
   // ===== 遭遇テーブル =====
+
+  // ===== 追加ボス（アップデート3） =====
+  // leader: このボスを倒すと手下は逃げ出す。summon: [敵ID, 最大の生存数]
+  e('goblinchief', { name: 'ゴブリン大将', hp: [88, 88], spr: 'goblin', pal: 'chief', crown: true, boss: true, leader: true, scale: 1.6,
+    moves: { slash: { n: '大鉈', it: 'atk', fx: [['dmg', 12]] },
+             rally: { n: '手下を呼ぶ', it: 'buff', fx: [['summon', 'goblin', 3], ['self', 'str', 1]] },
+             horn: { n: '角笛', it: 'atkdebuff', fx: [['dmg', 7], ['apply', 'weak', 1]] } },
+    pattern: ['slash', 'rally', 'horn', 'slash', 'rally'] });
+  e('queenspider', { name: '女王蜘蛛', hp: [108, 108], spr: 'spider', pal: 'queen', crown: true, boss: true, scale: 1.7,
+    init: { thorns: 3 },
+    moves: { venom: { n: '猛毒の牙', it: 'atkdebuff', fx: [['dmg', 7], ['apply', 'poison', 3]] },
+             web: { n: '大蜘蛛の巣', it: 'defbuff', fx: [['block', 12], ['apply', 'weak', 2]] },
+             pounce: { n: '飛びかかり', it: 'atk', fx: [['dmg', 17]] } },
+    pattern: ['venom', 'web', 'pounce'] });
+  e('vampirelord', { name: '吸血公', hp: [160, 160], spr: 'mage', pal: 'vlord', crown: true, boss: true, scale: 1.7,
+    init: { ritual: 1 },
+    moves: { bite: { n: '吸血', it: 'atk', fx: [['drain', 11]] },
+             swarm: { n: 'コウモリの群れ', it: 'atk', fx: [['dmg', 4, 3]] },
+             mist: { n: '霧化', it: 'defbuff', fx: [['block', 15], ['apply', 'vuln', 1]] } },
+    pattern: ['bite', 'swarm', 'mist'] });
+  e('harpyqueen', { name: 'ハーピーの女王', hp: [128, 128], spr: 'harpy', pal: 'hqueen', crown: true, boss: true, leader: true, scale: 1.6,
+    moves: { gale: { n: '暴風', it: 'atkdebuff', fx: [['dmg', 6, 2], ['add', 'dazed', 1]] },
+             call: { n: '群れを呼ぶ', it: 'buff', fx: [['summon', 'harpy', 3], ['block', 8]] },
+             talon: { n: '鉤爪', it: 'atk', fx: [['dmg', 16]] } },
+    pattern: ['gale', 'call', 'talon'] });
+  e('blackdragon', { name: '黒竜', hp: [225, 225], spr: 'dragon', pal: 'blackdragon', crown: true, boss: true, scale: 2.0,
+    init: { artifact: 2 },
+    moves: { inferno: { n: '黒炎', it: 'atkdebuff', fx: [['dmg', 10], ['apply', 'burn', 4]] },
+             tail: { n: '尾撃', it: 'atk', fx: [['dmg', 8, 2]] },
+             roar: { n: '竜の咆哮', it: 'defbuff', fx: [['block', 20], ['self', 'str', 2]] },
+             crush: { n: '滅びの爪', it: 'atk', fx: [['dmg', 28]] } },
+    pattern: ['inferno', 'tail', 'roar', 'crush'] });
+  e('shade', { name: '影', hp: [14, 16], spr: 'ghost', pal: 'shade',
+    moves: { touch: { n: '影の手', it: 'atk', fx: [['dmg', 6]] },
+             curse: { n: '呪い', it: 'atkdebuff', fx: [['dmg', 3], ['apply', 'weak', 1]] } },
+    weights: { touch: 2, curse: 1 } });
+  e('shadowking', { name: '影の王', hp: [185, 185], spr: 'knight', pal: 'dark', crown: true, boss: true, leader: true, scale: 1.9,
+    init: { ritual: 1 },
+    moves: { summon: { n: '影を呼ぶ', it: 'buff', fx: [['summon', 'shade', 3], ['summon', 'shade', 3]] },
+             blade: { n: '冥剣', it: 'atk', fx: [['dmg', 17]] },
+             eclipse: { n: '日蝕', it: 'atkdebuff', fx: [['dmg', 7, 2], ['apply', 'vuln', 1]] } },
+    pattern: ['summon', 'blade', 'eclipse', 'blade'] });
+
   FD.ENCOUNTERS = {
     1: {
       weak: [['slime'], ['goblin', 'goblin'], ['bat', 'bat', 'bat'], ['wolf'], ['spider']],
       strong: [['spider', 'goblin'], ['spider', 'spider'], ['slime', 'goblin'], ['shroom', 'bat'], ['wolf', 'wolf'], ['bandit', 'goblin'], ['shroom', 'slime'], ['slime', 'slime'], ['bandit', 'bat']],
       elite: [['orc'], ['gslime'], ['treant']],
-      boss: [['slimeking'], ['wyrmling']],
+      boss: [['slimeking'], ['wyrmling'], ['goblinchief', 'goblin'], ['queenspider']],
     },
     2: {
       weak: [['skeleton'], ['cultist'], ['harpy', 'harpy'], ['mimic']],
       strong: [['witch', 'skeleton'], ['witch', 'harpy'], ['skeleton', 'skeleton'], ['golem'], ['snake', 'harpy'], ['cultist', 'skeleton'], ['snake'], ['golem', 'harpy'], ['wraith', 'skeleton'], ['wraith', 'wraith']],
       elite: [['minotaur'], ['vampire']],
-      boss: [['lich'], ['golemking']],
+      boss: [['lich'], ['golemking'], ['vampirelord'], ['harpyqueen', 'harpy', 'harpy']],
     },
     3: {
       weak: [['gargoyle'], ['imp', 'imp'], ['eye'], ['salamander']],
       strong: [['salamander', 'imp'], ['witch', 'gargoyle'], ['darkknight'], ['wyvern'], ['gargoyle', 'imp'], ['eye', 'imp'], ['darkknight', 'gargoyle'], ['wyvern', 'imp']],
       elite: [['hydra'], ['irongiant']],
-      boss: [['demonlord']],
+      boss: [['demonlord'], ['blackdragon'], ['shadowking', 'shade']],
     },
   };
   FD.ACT_NAMES = { 1: '囁きの森', 2: '骸の古城', 3: '魔王城' };

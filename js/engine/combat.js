@@ -80,6 +80,8 @@
     t.dead = true; t.block = 0;
     fx({ t: 'die', tgt: tid(t) });
     FD.S.stats.kills++;
+    // 首領を倒すと手下は逃げ出す
+    if (FD.ENEMIES[t.id].leader) FD.alive().forEach(e => { e.dead = true; e.gone = true; fx({ t: 'die', tgt: tid(e) }); fx({ t: 'msg', tgt: tid(e), text: '逃げ出した' }); });
     FD.S.relics.forEach(id => FD.RELICS[id].kill && FD.RELICS[id].kill(t));
     if (FD.alive().length === 0) FD.C.over = 'win';
   }
@@ -463,7 +465,7 @@
   FD.enemyStep = function () {
     const C = FD.C;
     if (C.phase !== 'enemy' || C.over) return false;
-    while (C.eidx < C.enemies.length && C.enemies[C.eidx].dead) C.eidx++;
+    while (C.eidx < C.enemies.length && (C.enemies[C.eidx].dead || C.enemies[C.eidx].fresh)) C.eidx++;
     if (C.eidx >= C.enemies.length) { finishEnemyTurn(); return false; }
     const e = C.enemies[C.eidx];
     C.eidx++;
@@ -491,6 +493,15 @@
         case 'apply': FD.applySt(p, a, b); break;
         case 'add': addCardTo(a, b, c || 'discard'); fx({ t: 'msg', tgt: 'p', text: `${CARDS[a].name}×${b}`, col: '#c0a0e0' }); break;
         case 'heal': e.hp = Math.min(e.maxHp, e.hp + a); fx({ t: 'heal', tgt: tid(e), n: a, hp: e.hp }); break;
+        case 'summon': {
+          if (FD.alive().length >= b) break;
+          const ne = makeEnemy(a);
+          const slot = C.enemies.findIndex(x => x.dead);
+          if (slot >= 0) C.enemies[slot] = ne; else if (C.enemies.length < 4) C.enemies.push(ne); else break;
+          chooseIntent(ne); ne.fresh = true; // 呼ばれたターンは行動しない
+          fx({ t: 'summon', tgt: C.enemies.indexOf(ne), name: ne.name, hp: ne.hp });
+          break;
+        }
         case 'gaugeDrain': { const g = Math.min(p.gauge || 0, a); p.gauge = (p.gauge || 0) - g; fx({ t: 'msg', tgt: 'p', text: `奥義ゲージ-${g}`, col: '#c0a0e0' }); break; }
       }
     }
@@ -504,7 +515,7 @@
   }
   function finishEnemyTurn() {
     const C = FD.C;
-    FD.alive().forEach(e => { if (e.acted || true) chooseIntent(e); e.acted = false; });
+    FD.alive().forEach(e => { if (e.fresh) delete e.fresh; else chooseIntent(e); e.acted = false; });
     FD.startPlayerTurn();
   }
   // シミュレーション用：敵ターンを一気に進める

@@ -342,7 +342,7 @@
     const newChars = FD.CHAR_ORDER.filter(c => M.chars[c] && !before.chars[c]);
     M.history.unshift({ char: S.char, asc: S.asc, victory, floor: S.floor, act: S.act, fame, date: Date.now() });
     M.history = M.history.slice(0, 10);
-    S.result = { victory, fame, rankBefore: before.rank, rank: M.rank, newCards, newRelics, newChars,
+    S.result = { victory, fame, bossName: victory && S.boss ? FD.ENEMIES[S.boss[0]].name : null, rankBefore: before.rank, rank: M.rank, newCards, newRelics, newChars,
       newAsc: M.maxAsc[S.char] > before.maxAsc ? M.maxAsc[S.char] : 0 };
     S.screen = 'result';
     FD.saveMeta();

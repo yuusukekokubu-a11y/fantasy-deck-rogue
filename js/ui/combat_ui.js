@@ -277,6 +277,7 @@
         case 'eact': pulse(node, 'lunge'); UI.floatAt(node, f.name, 'msg', -60); await UI.wait(220); break;
         case 'die': FD.sfx('die'); await UI.wait(150); break;
         case 'ult': UI.banner('奥義「' + f.name + '」', 'ultb'); FD.sfx('ult'); pulse(document.getElementById('up'), 'lunge'); await UI.wait(650); break;
+        case 'summon': if (UI.disp) UI.disp[f.tgt] = { hp: f.hp, block: 0 }; UI.render(); FD.sfx('debuff'); UI.floatAt(el(f.tgt), f.name + '出現', 'msg'); await UI.wait(300); break;
         case 'potion': UI.floatAt(document.getElementById('up'), f.name, 'msg'); FD.sfx('heal'); await UI.wait(250); break;
         case 'gold': UI.floatAt(document.getElementById('energy'), '金貨+' + f.n, 'msg'); FD.sfx('coin'); break;
         case 'energy': UI.floatAt(document.getElementById('energy'), '+' + f.n, 'msg'); break;
