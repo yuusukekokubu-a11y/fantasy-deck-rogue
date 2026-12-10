@@ -10,7 +10,7 @@
     rogue: { id: 'rogue', name: '盗賊', hp: 72, spr: 'rogue', col: '#6ed14a',
       desc: '毒と投げナイフの連打。手数で押し切る。',
       unlockText: '魔王を初めて倒す（または名声ランク6）' },
-    priest: { id: 'priest', name: '神官', hp: 76, spr: 'priest', col: '#fff0a0',
+    priest: { id: 'priest', name: '神官', hp: 80, spr: 'priest', col: '#fff0a0',
       desc: '祈りで奥義ゲージを溜め、奥義を何度も放つ。回復もできる。',
       unlockText: '名声ランク4に到達する' },
   };

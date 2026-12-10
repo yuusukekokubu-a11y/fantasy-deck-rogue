@@ -1,7 +1,7 @@
 // ラン（1周）の進行：マップ・部屋・報酬・商店・休憩・結果
 (function () {
   'use strict';
-  const ROWS = 7, COLS = 4;
+  const ROWS = 10, COLS = 4;
   FD.MAP_ROWS = ROWS; FD.MAP_COLS = COLS;
 
   FD.newRun = function (charId, asc, seed) {
@@ -64,17 +64,21 @@
     // 種類
     for (const row of rows) for (const n of row) {
       if (n.r === 0) n.t = 'fight';
-      else if (n.r === 3) n.t = 'treasure';
+      else if (n.r === 4) n.t = 'treasure';
       else if (n.r === ROWS - 1) n.t = 'rest';
+      else if (n.r === 6) n.t = FD.R() < 0.5 ? 'elite' : 'rest'; // 中盤の山場：エリートか休憩の分かれ道
       else {
         const w = { fight: 45, event: 22, shop: 11 };
         if (n.r >= 2) { w.elite = 14; w.rest = 8; }
-        if (n.r === ROWS - 2) delete w.rest;
+        if (n.r === ROWS - 2 || n.r === 5 || n.r === 7) delete w.rest;
         n.t = FD.wpick(w);
       }
     }
-    const mids = [].concat(...rows.slice(1, ROWS - 1)).filter(n => n.r !== 3);
-    if (!mids.some(n => n.t === 'shop')) FD.pick(mids.filter(n => n.t !== 'elite')).t = 'shop';
+    const mids = [].concat(...rows.slice(1, ROWS - 1)).filter(n => n.r !== 4 && n.r !== 6);
+    // 前半と後半に1軒ずつ商店を保証
+    for (const half of [mids.filter(n => n.r < 4), mids.filter(n => n.r > 4)]) {
+      if (half.length && !half.some(n => n.t === 'shop')) FD.pick(half.filter(n => n.t !== 'elite').length ? half.filter(n => n.t !== 'elite') : half).t = 'shop';
+    }
     if (!mids.some(n => n.t === 'elite')) { const c = mids.filter(n => n.r >= 2 && n.t !== 'shop'); if (c.length) FD.pick(c).t = 'elite'; }
     return { rows };
   }
@@ -85,7 +89,7 @@
     const S = FD.S;
     if (!S.pos) return S.map.rows[0].slice();
     if (S.pos.r === 'boss') return [];
-    if (S.pos.r === ROWS - 1) return [{ r: 'boss', c: 0, t: 'boss' }];
+    if (S.pos.r === S.map.rows.length - 1) return [{ r: 'boss', c: 0, t: 'boss' }];
     const cur = FD.nodeAt(S.pos.r, S.pos.c);
     return cur.nx.map(c => FD.nodeAt(S.pos.r + 1, c));
   };

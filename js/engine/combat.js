@@ -146,7 +146,9 @@
     let hp = FD.ri(d.hp[0], d.hp[1]);
     let dmgPlus = 0;
     // 奥義ゲージ導入に合わせ、第2幕以降の敵を少しだけ硬くする
-    hp = Math.round(hp * ([1, 1, 1.12, 1.2][S.act] || 1));
+    hp = Math.round(hp * ([1, 1.05, 1.18, 1.28][S.act] || 1));
+    // 幕の後半ほど通常敵・エリートが少し硬い
+    if (!d.boss && S.pos && typeof S.pos.r === 'number') hp = Math.round(hp * (1 + 0.025 * S.pos.r));
     if (d.elite && S.asc >= 1) hp = Math.round(hp * 1.2);
     if (!d.elite && !d.boss && S.asc >= 2) { hp = Math.round(hp * 1.1); dmgPlus = 1; }
     if (d.boss && S.asc >= 4) { hp = Math.round(hp * 1.15); dmgPlus = 2; }

@@ -170,7 +170,7 @@
     html() {
       const S = FD.S, rows = S.map.rows;
       const W = Math.min(430, document.getElementById('app').clientWidth || 390);
-      const RH = 78, top = 120, H = top + (FD.MAP_ROWS - 1) * RH + 80;
+      const RH = 78, top = 120, H = top + (FD.S.map.rows.length - 1) * RH + 80;
       const pos = n => n.r === 'boss' ? { x: W / 2, y: 62 } : { x: W * (0.14 + n.c * 0.24 + n.jx * 0.12), y: H - 50 - n.r * RH + n.jy * 20 };
       const avail = FD.availableNodes();
       const isAvail = n => avail.some(a => a.r === n.r && a.c === n.c);
@@ -178,7 +178,7 @@
       let lines = '';
       for (const row of rows) for (const n of row) {
         const p = pos(n);
-        const targets = n.r === FD.MAP_ROWS - 1 ? [{ r: 'boss', c: 0 }] : n.nx.map(c => FD.nodeAt(n.r + 1, c));
+        const targets = n.r === FD.S.map.rows.length - 1 ? [{ r: 'boss', c: 0 }] : n.nx.map(c => FD.nodeAt(n.r + 1, c));
         for (const t of targets) {
           const q = pos(t);
           const walked = visited.has(n.r + ',' + n.c) && (visited.has(t.r + ',' + t.c) || (S.pos && S.pos.r === t.r && S.pos.c === t.c));
