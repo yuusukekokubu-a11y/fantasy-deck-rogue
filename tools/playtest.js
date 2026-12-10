@@ -20,7 +20,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   await page.goto(URL);
   await page.waitForSelector('.title-scr');
   await page.addScriptTag({ content: AI_SRC });
-  await page.evaluate((ch) => { FD.M.chars[ch] = true; FD.UI.charSel = ch; FD.M.settings.speed = 2; FD.M.settings.sound = false; FD.M.tutorialSeen = true; }, CHAR);
+  await page.evaluate((ch) => { FD.M.chars[ch] = true; Object.assign(FD.M.chars, { knight: true, mage: true, rogue: true, priest: true }); FD.UI.charSel = ch; FD.M.settings.speed = 2; FD.M.settings.sound = false; FD.M.tutorialSeen = true; }, CHAR);
   const shot = async name => page.screenshot({ path: path.join(OUT, `${W}x${H}_${name}.png`) });
   await shot('01_title');
   // 手札は重なっているので、人と同じく見えている左端をタップする
@@ -167,6 +167,32 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   await tap('[data-act="toTitle"]');
   await page.waitForSelector('.title-scr');
   await shot('100_title_after');
+  // 倉庫：鑑定 → 分解 → 装備
+  const unid = await page.evaluate(() => FD.M.unid.length);
+  if (unid) {
+    await tap('[data-act="stash"]');
+    await tap('[data-act="appraise"]');
+    await page.waitForTimeout(400);
+    await shot('101_appraise');
+    while (await page.locator('[data-mact="appraiseNext"]').count()) await tap('[data-mact="appraiseNext"]');
+    await tap('[data-mact="close"]');
+    await shot('102_stash');
+    const salv = await page.evaluate(() => FD.M.stash.length);
+    if (salv > 1) { await tap('[data-act="stashCard"]'); await tap('[data-mact="salvage"]'); if (await page.locator('[data-mact="_yes"]').count()) await tap('[data-mact="_yes"]'); }
+    await tap('[data-act="back"]');
+    // 鑑定したカードのキャラで装備画面を開く
+    const ch = await page.evaluate(() => FD.M.stash.length ? FD.CARDS[FD.M.stash[0].id].cls : null);
+    if (ch) {
+      await tap('[data-act="newGame"]');
+      await tap(`[data-act="pickChar"][data-id="${ch}"]`);
+      await tap('[data-act="equipOpen"]');
+      await tap('[data-mact="eqTap"]');
+      await shot('103_equip');
+      await tap('[data-mact="close"]');
+      const eqN = await page.evaluate(c => FD.equippedCards(c, 0).length, ch);
+      if (!eqN) errors.push('equip failed');
+    }
+  }
   console.log(JSON.stringify({ size: `${W}x${H}`, steps, res, screens: Object.keys(seen), overflowIssues, errors }, null, 1));
   await browser.close();
   process.exit(errors.length ? 1 : 0);

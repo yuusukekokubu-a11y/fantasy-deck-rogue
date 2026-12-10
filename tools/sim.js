@@ -8,6 +8,12 @@ FD.saveMeta = () => {}; FD.saveRun = () => {};
 FD.loadMeta();
 FD.M.rank = +process.env.RANK || 8; // 解放状況（既定は全解放）
 const encStats = {};
+// EQUIP=3 などで、そのキャラの鑑定済みカード（幕3相当）を装備して開始
+if (process.env.EQUIP) { const o = FD.newRun; FD.newRun = function (ch, asc, seed) {
+  FD.M.stash = []; FD.M.equip = {}; for (let i = 0; i < +process.env.EQUIP; i++) { const c = FD.genLoot(ch, 3); FD.M.stash.push(c); (FD.M.equip[ch] = FD.M.equip[ch] || []).push(c.uid); }
+  return o.apply(this, arguments); }; }
+// ULT=1 などで奥義を指定
+if (process.env.ULT) { const o = FD.newRun; FD.newRun = function () { const S = o.apply(this, arguments); S.ult = +process.env.ULT; return S; }; }
 if (process.env.DETAIL) {
   const oStart = FD.startCombat;
   FD.startCombat = function (enc, kind) { FD._cur = { key: FD.S.act + ':' + enc.join('+'), hp: FD.S.hp }; return oStart(enc, kind); };

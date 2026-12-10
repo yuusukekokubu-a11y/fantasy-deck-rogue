@@ -25,7 +25,15 @@
     envenom:  { n: '猛毒の心得', c: '#6ed14a', icon: 'poisondagger', d: x => `アタックでHPにダメージを与えるたび毒${x}` },
     enrage:   { n: '激昂', c: '#ff5050', icon: 'fist', d: x => `プレイヤーがスキルを使うたび筋力+${x}` },
     devotion: { n: '献身', c: '#ffe080', icon: 'cup', d: x => `ターン開始時、奥義ゲージ+${x}` },
-    halo:     { n: '光輪', c: '#fff0a0', icon: 'crown', d: x => `奥義を使うたびエネルギー+${x}、1枚引く` },
+    halo:     { n: '光輪', c: '#fff0a0', icon: 'crown', d: x => `奥義を使うたびエネルギー+${x}、${x}枚引く` },
+    rupture:  { n: '血気', c: '#e84a5a', icon: 'heart', d: x => `カードでHPを失うたび筋力+${x}` },
+    juggernaut:{ n: '重戦車', c: '#aab4c4', icon: 'armor', d: x => `ブロックを得るたびランダムな敵に${x}ダメージ` },
+    chillAura:{ n: '氷の鎧', c: '#8ad8ff', icon: 'ice', d: x => `攻撃してきた敵に弱体${x}` },
+    combust:  { n: '燃焼', c: '#ff6a2a', icon: 'boom', d: x => `ターン終了時、敵全体に${x}ダメージ` },
+    venomShiv:{ n: '毒塗り', c: '#8ad14a', icon: 'poisondagger', d: x => `投げナイフが毒${x}を与える` },
+    grace:    { n: '恩寵', c: '#ffe0a0', icon: 'cup', d: x => `ターン終了時にHPを${x}回復` },
+    radiance: { n: '輝き', c: '#fff4a0', icon: 'holy', d: x => `HPを回復するたび敵全体に${x}ダメージ` },
+    revelation:{ n: '天啓', c: '#d0a0ff', icon: 'eye', d: x => `次の奥義が2回発動する` },
     phase2:   { n: '真の姿', c: '#a020c0', icon: 'skull', d: () => `HPが半分を切ると覚醒する` },
   };
   FD.DEBUFFS = ['vuln', 'weak', 'poison', 'burn'];

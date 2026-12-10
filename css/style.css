@@ -357,3 +357,27 @@ h2 { font-size: 20px; text-shadow: 2px 2px 0 var(--line); }
 @keyframes ultglow { 50% { box-shadow: 0 0 0 2px var(--line), 0 0 12px 3px #ff80ff; } }
 .banner.ultb { color: #ffd0ff; border-color: #e060ff; }
 .endturn { min-width: 100px; }
+
+/* 奥義の選択 */
+.ultopt { display: flex; flex-direction: column; gap: 2px; padding: 7px 9px; margin-top: 6px; background: #1a1430; box-shadow: 0 0 0 2px var(--line); cursor: pointer; font-size: 12px; }
+.ultopt b { font-size: 14px; }
+.ultopt span { color: var(--dim); }
+.ultopt.sel { box-shadow: 0 0 0 2px var(--gold); background: #2a2040; }
+.ultopt.sel b { color: var(--gold); }
+
+/* ハクスラ：等級・倉庫 */
+.card.g1 .cname { color: #6ab0ff; }
+.card.g2 .cname { color: #ffd040; }
+.card.g3 .cname { color: #ff9a40; }
+.card.g3 { box-shadow: 0 0 0 2px #ff9a40, 0 0 10px #ff9a4088; }
+.card.g2 { box-shadow: 0 0 0 2px #ffd04088; }
+.badge { display: inline-block; margin-left: 6px; padding: 1px 6px; font-size: 11px; background: #e84a5a; color: #fff; border-radius: 8px; vertical-align: middle; }
+.cw { position: relative; }
+.cw.eqd { outline: 2px solid var(--gold); }
+.eqmark { position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%); background: var(--gold); color: #2a1a00; font-size: 10px; font-weight: bold; padding: 0 5px; }
+.eqlist { margin: 6px 0; font-size: 13px; }
+.eqitem { font-weight: bold; }
+.reveal { animation: reveal .5s ease-out; }
+.reveal.g2 { filter: drop-shadow(0 0 8px #ffd04088); }
+.reveal.g3 { filter: drop-shadow(0 0 14px #ff9a40); }
+@keyframes reveal { 0% { transform: rotateY(90deg) scale(.7); opacity: 0; } 100% { transform: none; opacity: 1; } }

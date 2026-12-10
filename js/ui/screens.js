@@ -27,6 +27,7 @@
           <div class="title-meta">名声ランク ${M.rank}「${FD.RANK_NAMES[M.rank]}」・名声 ${M.fame}・クリア ${M.wins}回</div>
           ${cont ? `<button class="btn primary" data-act="continue">続きから</button>` : ''}
           <button class="btn ${cont ? '' : 'primary'}" data-act="newGame">新しい冒険</button>
+          <button class="btn" data-act="stash">倉庫${M.unid && M.unid.length ? `<span class="badge">未鑑定 ${M.unid.length}</span>` : ''}</button>
           <div class="row">
             <button class="btn" data-act="codex">図鑑・記録</button>
             <button class="btn" data-act="titleHelp">遊び方</button>
@@ -96,6 +97,11 @@
           </div>
           <div class="ascdesc">${UI.ascSel === 0 ? ASC_DESC[0] : ASC_DESC.slice(1, UI.ascSel + 1).join(' / ')}${maxA < 5 ? `<br>このキャラでクリアすると次の試練が解放` : ''}</div>
         </div>
+        ${UI.equipPanelHtml(UI.charSel, UI.ascSel)}
+        <div class="panel">
+          <div class="center" style="font-weight:bold">奥義</div>
+          ${FD.ULT_SETS[UI.charSel].map((u, i) => `<div class="ultopt ${(M.ultSel[UI.charSel] || 0) === i ? 'sel' : ''}" data-act="pickUlt" data-i="${i}"><b>${esc(u.name)}</b><span>${esc(u.desc)}</span></div>`).join('')}
+        </div>
         <button class="btn primary" data-act="startRun">冒険に出発！</button>
         <button class="btn small" data-act="back">戻る</button>
       </div></div>`;
@@ -105,10 +111,12 @@
     if (!FD.M.chars[d.id]) { FD.sfx('debuff'); UI.toast('まだ解放されていない'); return; }
     FD.sfx('tap'); UI.charSel = d.id; UI.ascSel = FD.M.maxAsc[d.id] || 0; UI.render();
   };
+  A.pickUlt = d => { FD.sfx('tap'); FD.M.ultSel[UI.charSel] = +d.i; FD.saveMeta(); UI.render(); };
   A.asc = d => { FD.sfx('tap'); UI.ascSel = FD.clamp(UI.ascSel + (+d.d), 0, FD.M.maxAsc[UI.charSel] || 0); UI.render(); };
   A.startRun = () => {
     FD.sfx('open');
     FD.newRun(UI.charSel, UI.ascSel);
+    FD.S.ult = FD.M.ultSel[UI.charSel] || 0;
     FD.S.actBanner = true;
     UI.view = 'run';
     UI.commit();
@@ -130,7 +138,7 @@
         }
       } else if (t === 'potions') {
         body = Object.values(FD.POTIONS).map(p => `<div class="panel"><div class="tip">${UI.icon('flask', 40, p.col)}<div><div class="tn">${esc(p.name)}</div><div class="td">${esc(p.desc)}</div></div></div></div>`).join('')
-          + `<h3>奥義</h3>` + FD.CHAR_ORDER.map(c => `<div class="panel"><div class="tn" style="color:${FD.CHARS[c].col}">${FD.CHARS[c].name}「${esc(FD.ULTS[c].name)}」</div><div class="td">${esc(FD.ULTS[c].desc)}</div></div>`).join('');
+          + `<h3>奥義</h3>` + FD.CHAR_ORDER.map(c => FD.ULT_SETS[c].map(u => `<div class="panel"><div class="tn" style="color:${FD.CHARS[c].col}">${FD.CHARS[c].name}「${esc(u.name)}」</div><div class="td">${esc(u.desc)}</div></div>`).join('')).join('');
       } else if (t === 'relics') {
         body = Object.values(FD.RELICS).map(r => r.lock <= M.rank
           ? `<div class="panel">${UI.relicTipHtml(r.id)}</div>`
@@ -170,7 +178,7 @@
     html() {
       const S = FD.S, rows = S.map.rows;
       const W = Math.min(430, document.getElementById('app').clientWidth || 390);
-      const RH = 78, top = 120, H = top + (FD.MAP_ROWS - 1) * RH + 80;
+      const RH = 78, top = 120, H = top + (FD.S.map.rows.length - 1) * RH + 80;
       const pos = n => n.r === 'boss' ? { x: W / 2, y: 62 } : { x: W * (0.14 + n.c * 0.24 + n.jx * 0.12), y: H - 50 - n.r * RH + n.jy * 20 };
       const avail = FD.availableNodes();
       const isAvail = n => avail.some(a => a.r === n.r && a.c === n.c);
@@ -178,7 +186,7 @@
       let lines = '';
       for (const row of rows) for (const n of row) {
         const p = pos(n);
-        const targets = n.r === FD.MAP_ROWS - 1 ? [{ r: 'boss', c: 0 }] : n.nx.map(c => FD.nodeAt(n.r + 1, c));
+        const targets = n.r === FD.S.map.rows.length - 1 ? [{ r: 'boss', c: 0 }] : n.nx.map(c => FD.nodeAt(n.r + 1, c));
         for (const t of targets) {
           const q = pos(t);
           const walked = visited.has(n.r + ',' + n.c) && (visited.has(t.r + ',' + t.c) || (S.pos && S.pos.r === t.r && S.pos.c === t.c));
@@ -238,6 +246,7 @@
       if (R.relic) items += `<div class="panel ritem ${R.relicTaken ? 'done' : ''}" data-act="rRelic">${UI.icon(FD.RELICS[R.relic].icon, 36)}<div><div class="rt">${esc(FD.RELICS[R.relic].name)}</div><div class="rd">${esc(FD.RELICS[R.relic].desc)}</div></div></div>`;
       if (R.potion) { const pd = FD.POTIONS[R.potion], full = !R.potionTaken && (S.potions || []).length >= FD.potionSlots();
         items += `<div class="panel ritem ${R.potionTaken ? 'done' : ''}" data-act="rPotion">${UI.icon('flask', 36, pd.col)}<div><div class="rt">${esc(pd.name)}</div><div class="rd">${R.potionTaken ? '受け取った' : full ? '<span style="color:#ff8080">所持枠がいっぱい（上のポーションをタップで捨てられる）</span>' : esc(pd.desc)}</div></div></div>`; }
+      if (R.loot && R.loot.length) items += `<div class="panel ritem done-not">${UI.icon('quest', 36, '#ffd040')}<div><div class="rt gold">未鑑定のカード ×${R.loot.length}</div><div class="rd">冒険の後、倉庫で鑑定できる（自動で持ち帰る）</div></div></div>`;
       if (R.boss) items += `<div class="panel ritem ${R.bossDone ? 'done' : ''}" data-act="rBoss">${UI.icon('crown', 36)}<div><div class="rt gold">ボスレリックを選ぶ</div><div class="rd">${R.bossDone ? '選択済み' : '3つから1つ'}</div></div></div>`;
       if (R.cards.length) items += `<div class="panel ritem ${R.cardsDone ? 'done' : ''}" data-act="rCards">${UI.icon('book', 36)}<div><div class="rt">カードを1枚選ぶ</div><div class="rd">${R.cardsDone ? '選択済み' : `${R.cards.length}枚の候補から`}</div></div></div>`;
       const title = R.kind === 'boss' ? 'ボス撃破！' : R.kind === 'elite' ? 'エリート撃破！' : '勝利！';
@@ -422,7 +431,7 @@
       R.newCards.forEach(id => unl.push(`カード「${FD.CARDS[id].name}」が出現するようになった`));
       R.newRelics.forEach(id => unl.push(`レリック「${FD.RELICS[id].name}」が出現するようになった`));
       return `<div class="scr"><div class="scroll pad">
-        <div class="result-title ${R.victory ? 'win' : 'lose'}">${R.victory ? '魔王討伐！' : '冒険の終わり'}</div>
+        <div class="result-title ${R.victory ? 'win' : 'lose'}">${R.victory ? (R.bossName ? esc(R.bossName) + '討伐！' : '魔王討伐！') : '冒険の終わり'}</div>
         <div class="illus">${R.victory ? UI.spr(FD.CHARS[S.char].spr, 120, { cls: 'bob' }) : UI.spr(FD.CHARS[S.char].spr, 120, { style: 'filter:grayscale(1) brightness(.6)' })}</div>
         <p class="center dim">${R.victory ? '世界に平和が戻った。あなたの名は語り継がれるだろう。' : `第${S.act}幕「${FD.ACT_NAMES[S.act]}」で力尽きた…`}</p>
         <div class="panel">
@@ -440,9 +449,12 @@
           <div class="rankbar"><div class="fill" style="width:${pct}%"></div></div>
           ${unl.map(u => `<div class="unlock">★ ${esc(u)}</div>`).join('')}
         </div>
-        <button class="btn primary" data-act="toTitle">タイトルへ戻る</button>
+        ${R.lootN ? `<div class="panel center"><div class="gold" style="font-weight:bold">未鑑定のカード ×${R.lootN} を持ち帰った</div><div class="dim" style="font-size:12px">倉庫で鑑定できる</div></div>
+        <button class="btn primary" data-act="toStash">倉庫で鑑定する</button>` : ''}
+        <button class="btn ${R.lootN ? '' : 'primary'}" data-act="toTitle">タイトルへ戻る</button>
       </div></div>`;
     },
   };
+  A.toStash = () => { FD.sfx('tap'); FD.clearRun(); UI.go('stash'); };
   A.toTitle = () => { FD.sfx('tap'); FD.clearRun(); UI.go('title'); };
 })();

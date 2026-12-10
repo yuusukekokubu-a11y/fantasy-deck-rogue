@@ -1,7 +1,7 @@
 // ラン（1周）の進行：マップ・部屋・報酬・商店・休憩・結果
 (function () {
   'use strict';
-  const ROWS = 7, COLS = 4;
+  const ROWS = 10, COLS = 4;
   FD.MAP_ROWS = ROWS; FD.MAP_COLS = COLS;
 
   FD.newRun = function (charId, asc, seed) {
@@ -18,6 +18,8 @@
     };
     FD.C = null;
     FD.STARTER_DECK[charId].forEach(id => S.deck.push({ id, up: 0, uid: FD.uid() }));
+    // 倉庫から装備したカードを持ち込む
+    FD.equippedCards(charId, S.asc).forEach(c => S.deck.push({ id: c.id, up: 0, uid: FD.uid(), gr: c.gr, ins: c.ins, uq: c.uq, eq: true }));
     if (S.asc >= 5) { S.deck.push({ id: 'c_bind', up: 0, uid: FD.uid() }); }
     S.relicPool = FD.shuffle(Object.keys(FD.RELICS).filter(id => {
       const r = FD.RELICS[id];
@@ -64,17 +66,21 @@
     // 種類
     for (const row of rows) for (const n of row) {
       if (n.r === 0) n.t = 'fight';
-      else if (n.r === 3) n.t = 'treasure';
+      else if (n.r === 4) n.t = 'treasure';
       else if (n.r === ROWS - 1) n.t = 'rest';
+      else if (n.r === 6) n.t = FD.R() < 0.5 ? 'elite' : 'rest'; // 中盤の山場：エリートか休憩の分かれ道
       else {
         const w = { fight: 45, event: 22, shop: 11 };
         if (n.r >= 2) { w.elite = 14; w.rest = 8; }
-        if (n.r === ROWS - 2) delete w.rest;
+        if (n.r === ROWS - 2 || n.r === 5 || n.r === 7) delete w.rest;
         n.t = FD.wpick(w);
       }
     }
-    const mids = [].concat(...rows.slice(1, ROWS - 1)).filter(n => n.r !== 3);
-    if (!mids.some(n => n.t === 'shop')) FD.pick(mids.filter(n => n.t !== 'elite')).t = 'shop';
+    const mids = [].concat(...rows.slice(1, ROWS - 1)).filter(n => n.r !== 4 && n.r !== 6);
+    // 前半と後半に1軒ずつ商店を保証
+    for (const half of [mids.filter(n => n.r < 4), mids.filter(n => n.r > 4)]) {
+      if (half.length && !half.some(n => n.t === 'shop')) FD.pick(half.filter(n => n.t !== 'elite').length ? half.filter(n => n.t !== 'elite') : half).t = 'shop';
+    }
     if (!mids.some(n => n.t === 'elite')) { const c = mids.filter(n => n.r >= 2 && n.t !== 'shop'); if (c.length) FD.pick(c).t = 'elite'; }
     return { rows };
   }
@@ -85,7 +91,7 @@
     const S = FD.S;
     if (!S.pos) return S.map.rows[0].slice();
     if (S.pos.r === 'boss') return [];
-    if (S.pos.r === ROWS - 1) return [{ r: 'boss', c: 0, t: 'boss' }];
+    if (S.pos.r === S.map.rows.length - 1) return [{ r: 'boss', c: 0, t: 'boss' }];
     const cur = FD.nodeAt(S.pos.r, S.pos.c);
     return cur.nx.map(c => FD.nodeAt(S.pos.r + 1, c));
   };
@@ -183,13 +189,14 @@
     S.combat = null; FD.C = null;
     if (kind === 'boss') {
       if (S.act === 1) FD.M.beatAct1 = true;
-      if (S.act >= 3) { FD.endRun(true); return; }
+      if (S.act >= 3) { FD.rollDrop('boss'); FD.endRun(true); return; }
     }
     const noGold = FD.hasRelic('scales');
     const gold = noGold ? 0 : kind === 'boss' ? FD.ri(70, 85) : kind === 'elite' ? FD.ri(28, 38) : FD.ri(12, 20);
     const nCards = 3 + FD.relicSum('cardChoices');
+    const loot = FD.rollDrop(kind);
     S.reward = {
-      kind, gold, goldTaken: gold === 0,
+      kind, gold, loot, goldTaken: gold === 0,
       cards: FD.rollCards(nCards, kind), cardsDone: false,
       relic: kind === 'elite' || S.eliteEvent ? FD.takeRelic() : null, relicTaken: false,
       boss: kind === 'boss' ? FD.shuffle(Object.keys(FD.RELICS).filter(id => FD.RELICS[id].tier === 'boss' && !S.relics.includes(id))).slice(0, 3) : null,
@@ -340,9 +347,13 @@
     const newCards = Object.values(FD.CARDS).filter(d => d.lock > before.rank && d.lock <= M.rank).map(d => d.id);
     const newRelics = Object.values(FD.RELICS).filter(d => d.lock > before.rank && d.lock <= M.rank).map(d => d.id);
     const newChars = FD.CHAR_ORDER.filter(c => M.chars[c] && !before.chars[c]);
+    // 拾った未鑑定カードは勝敗に関係なく持ち帰る
+    const lootN = (S.loot || []).length;
+    M.unid = (M.unid || []).concat(S.loot || []);
+    S.loot = [];
     M.history.unshift({ char: S.char, asc: S.asc, victory, floor: S.floor, act: S.act, fame, date: Date.now() });
     M.history = M.history.slice(0, 10);
-    S.result = { victory, fame, rankBefore: before.rank, rank: M.rank, newCards, newRelics, newChars,
+    S.result = { victory, fame, lootN, bossName: victory && S.boss ? FD.ENEMIES[S.boss[0]].name : null, rankBefore: before.rank, rank: M.rank, newCards, newRelics, newChars,
       newAsc: M.maxAsc[S.char] > before.maxAsc ? M.maxAsc[S.char] : 0 };
     S.screen = 'result';
     FD.saveMeta();
