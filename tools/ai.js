@@ -99,6 +99,7 @@
     m_combust: 7, m_phoenix: 7, m_glacier: 6, m_archmage: 8, m_beam: 6, m_drain: 5,
     r_venomcoat: 6, r_poisonbomb: 7, r_assassinate: 6, r_adrenaline: 6, r_caltrops: 5, r_shadowstep: 5,
     p_grace: 6, p_radiance: 6, p_revelation: 6, p_cross: 5, p_nova: 5,
+    k_crush: 5, r_pierce: 4, p_exorcise: 5, m_dispel: 3,
     k_axe: 4, k_rally: 6, k_execute: 6, m_rune: 6, m_tome: 5, r_toxicrain: 6, r_secret: 6, r_moonblade: 4, p_sigil: 6, p_scripture: 6, p_holyaxe: 4,
     n_hero: 7, n_slayer: 5, n_flash: 4,
   };

@@ -23,7 +23,7 @@
   c('k_metal', '鋼の意志', 'knight', P, 'uncommon', 1, N, [['self', 'metal', 3]], { fx: [['self', 'metal', 4]] }, { art: 'armor' });
   c('k_inflame', '闘志', 'knight', P, 'uncommon', 1, N, [['self', 'str', 2]], { fx: [['self', 'str', 3]] }, { art: 'fist' });
   c('k_heavy', '重撃', 'knight', A, 'uncommon', 2, E, [['dmg', 18]], { fx: [['dmg', 24]] }, { art: 'hammer' });
-  c('k_wall', '城壁', 'knight', S, 'uncommon', 2, N, [['block', 14]], { fx: [['block', 18]] }, { art: 'castle' });
+  c('k_wall', '城壁', 'knight', S, 'uncommon', 2, N, [['block', 16]], { fx: [['block', 21]] }, { art: 'castle' });
   c('k_thorns', '棘の鎧', 'knight', P, 'uncommon', 1, N, [['self', 'thorns', 3]], { fx: [['self', 'thorns', 5]] }, { art: 'spike' });
   c('k_blood', '血の誓い', 'knight', S, 'uncommon', 0, N, [['loseHp', 3], ['energy', 2]], { fx: [['loseHp', 3], ['energy', 3]] }, { art: 'heart' , lock: 1});
   c('k_whirl', '旋風斬', 'knight', A, 'uncommon', -1, ALL, [['dmg', 5, 'X']], { fx: [['dmg', 8, 'X']] }, { art: 'wind' });
@@ -32,9 +32,10 @@
   c('k_demon', '鬼神化', 'knight', P, 'rare', 3, N, [['self', 'demon', 2]], { fx: [['self', 'demon', 3]] }, { art: 'skull' });
   c('k_holy', '聖光斬', 'knight', A, 'rare', 2, E, [['dmg', 20], ['heal', 4]], { fx: [['dmg', 28], ['heal', 4]] }, { art: 'holy' });
   c('k_imperv', '不動の盾', 'knight', S, 'rare', 2, N, [['block', 30]], { fx: [['block', 40]] }, { art: 'armor', exhaust: true, lock: 4 });
-  c('k_reckless', '捨て身の一撃', 'knight', A, 'rare', 1, E, [['dmg', 15], ['loseHp', 3]], { fx: [['dmg', 20], ['loseHp', 3]] }, { art: 'hammer', lock: 5 });
+  c('k_reckless', '捨て身の一撃', 'knight', A, 'rare', 2, E, [['dmg', 26], ['loseHp', 4]], { fx: [['dmg', 34], ['loseHp', 4]] }, { art: 'hammer', lock: 5 });
 
   c('k_execute', '処刑', 'knight', A, 'uncommon', 2, E, [['special', 'execute', 10]], { fx: [['special', 'execute', 14]] }, { art: 'swordbig', lock: 3 });
+  c('k_crush', '鎧砕き', 'knight', A, 'uncommon', 2, E, [['special', 'crush', 12]], { fx: [['special', 'crush', 16]] }, { art: 'hammer' });
   c('k_entrench', '鉄壁の構え', 'knight', S, 'uncommon', 2, N, [['special', 'doubleBlock']], { cost: 1 }, { art: 'castle', lock: 4 });
 
   // --- 追加：騎士（自傷・反撃・筋力の3軸） ---
@@ -42,7 +43,7 @@
   c('k_berserk', '狂戦士の一撃', 'knight', A, 'common', 1, E, [['loseHp', 2], ['dmg', 10]], { fx: [['loseHp', 2], ['dmg', 14]] }, { art: 'hammer' });
   c('k_offering', '生贄', 'knight', S, 'rare', 0, N, [['loseHp', 6], ['energy', 2], ['draw', 3]], { fx: [['loseHp', 6], ['energy', 2], ['draw', 5]] }, { art: 'skull', exhaust: true });
   c('k_hemo', '血撃', 'knight', A, 'uncommon', 1, E, [['loseHp', 3], ['dmg', 15]], { fx: [['loseHp', 3], ['dmg', 20]] }, { art: 'swordbig' });
-  c('k_spikeshield', '棘の盾', 'knight', S, 'common', 1, N, [['block', 6], ['self', 'thorns', 1]], { fx: [['block', 8], ['self', 'thorns', 2]] }, { art: 'spike' });
+  c('k_spikeshield', '棘の盾', 'knight', S, 'common', 1, N, [['block', 6], ['self', 'thorns', 1]], { fx: [['block', 9], ['self', 'thorns', 1]] }, { art: 'spike' });
   c('k_juggernaut', '重戦車', 'knight', P, 'rare', 2, N, [['self', 'juggernaut', 4]], { fx: [['self', 'juggernaut', 6]] }, { art: 'armor' });
   c('k_flamewall', '炎の障壁', 'knight', S, 'uncommon', 2, N, [['block', 12], ['self', 'thorns', 2]], { fx: [['block', 16], ['self', 'thorns', 3]] }, { art: 'fire' });
   c('k_limit', '限界突破', 'knight', S, 'rare', 1, N, [['special', 'doubleStr']], { cost: 0 }, { art: 'fist', exhaust: true });
@@ -50,9 +51,9 @@
   c('k_heavyblade', '重刃', 'knight', A, 'uncommon', 2, E, [['special', 'heavy', 14]], { fx: [['special', 'heavy', 18]] }, { art: 'swordbig' });
   c('k_sweep', '連続薙ぎ', 'knight', A, 'common', 2, ALL, [['dmg', 5, 2]], { fx: [['dmg', 7, 2]] }, { art: 'arc' });
   c('k_pommel', '柄打ち', 'knight', A, 'common', 1, E, [['dmg', 9], ['draw', 1]], { fx: [['dmg', 11], ['draw', 1]] }, { art: 'sword' });
-  c('k_axe', '戦斧', 'knight', A, 'common', 2, E, [['dmg', 12], ['apply', 'vuln', 1]], { fx: [['dmg', 16], ['apply', 'vuln', 2]] }, { art: 'axe' });
-  c('k_rally', '鼓舞', 'knight', S, 'uncommon', 1, N, [['self', 'str', 1], ['block', 6]], { fx: [['self', 'str', 2], ['block', 8]] }, { art: 'drum' });
-  c('k_bulwark', '鉄壁の構え', 'knight', S, 'common', 1, N, [['block', 6], ['self', 'thorns', 2]], { fx: [['block', 9], ['self', 'thorns', 3]] }, { art: 'armor' });
+  c('k_axe', '戦斧', 'knight', A, 'common', 2, E, [['dmg', 12], ['apply', 'vuln', 2]], { fx: [['dmg', 16], ['apply', 'vuln', 3]] }, { art: 'axe' });
+  c('k_rally', '鼓舞', 'knight', S, 'uncommon', 1, N, [['self', 'str', 1], ['block', 6]], { fx: [['self', 'str', 2], ['block', 8]] }, { art: 'drum', exhaust: true });
+  c('k_bulwark', '受け流し', 'knight', S, 'common', 1, E, [['block', 6], ['apply', 'weak', 1]], { fx: [['block', 9], ['apply', 'weak', 2]] }, { art: 'armor' });
   c('k_execute', '処刑斬', 'knight', A, 'rare', 2, E, [['special', 'execute', 14]], { fx: [['special', 'execute', 19]] }, { art: 'axe' });
 
   // ===== 魔導士 =====
@@ -71,14 +72,14 @@
   c('m_detonate', '起爆', 'mage', A, 'uncommon', 1, E, [['special', 'detonate', 2]], { fx: [['special', 'detonate', 3]] }, { art: 'boom' });
   c('m_icelance', '氷の槍', 'mage', A, 'uncommon', 2, E, [['dmg', 14], ['apply', 'weak', 2]], { fx: [['dmg', 18], ['apply', 'weak', 2]] }, { art: 'ice' });
   c('m_fount', 'マナの泉', 'mage', P, 'uncommon', 3, N, [['self', 'mana', 1]], { cost: 2 }, { art: 'orb', lock: 1 });
-  c('m_reflect', '反射結界', 'mage', S, 'uncommon', 1, N, [['block', 6], ['self', 'thorns', 2]], { fx: [['block', 9], ['self', 'thorns', 3]] }, { art: 'ward' });
+  c('m_reflect', '反射結界', 'mage', S, 'uncommon', 1, N, [['block', 6], ['self', 'thorns', 1]], { fx: [['block', 9], ['self', 'thorns', 2]] }, { art: 'ward' });
   c('m_thunder', '雷鳴', 'mage', A, 'uncommon', 2, ALL, [['dmg', 6, 2]], { fx: [['dmg', 8, 2]] }, { art: 'bolt' });
   c('m_wisdom', '叡智', 'mage', P, 'rare', 1, N, [['self', 'wisdom', 1]], { cost: 0 }, { art: 'book', lock: 3 });
   c('m_meteor', '流星', 'mage', A, 'rare', 3, ALL, [['dmg', 24]], { fx: [['dmg', 32]] }, { art: 'star' });
   c('m_inferno', '業火', 'mage', S, 'rare', 1, ALL, [['special', 'inferno']], { cost: 0 }, { art: 'boom', exhaust: true });
   c('m_sand', '時の砂', 'mage', S, 'rare', 0, N, [['energy', 2], ['draw', 2]], { fx: [['energy', 3], ['draw', 2]] }, { art: 'hourglass', exhaust: true, lock: 5 });
 
-  c('m_ignite', '着火', 'mage', S, 'common', 0, E, [['apply', 'burn', 4]], { fx: [['apply', 'burn', 6]] }, { art: 'fire' });
+  c('m_ignite', '着火', 'mage', S, 'common', 0, E, [['apply', 'burn', 3]], { fx: [['apply', 'burn', 5]] }, { art: 'fire' });
   c('m_blizzard', '吹雪', 'mage', A, 'common', 2, ALL, [['dmg', 7], ['apply', 'weak', 1]], { fx: [['dmg', 10], ['apply', 'weak', 1]] }, { art: 'ice', lock: 2 });
   c('m_pyre', '火葬', 'mage', A, 'uncommon', 1, E, [['apply', 'burn', 6], ['dmg', 6]], { fx: [['apply', 'burn', 8], ['dmg', 8]] }, { art: 'fire', exhaust: true, lock: 4 });
 
@@ -90,15 +91,16 @@
   c('m_frostbite', '凍傷', 'mage', A, 'common', 1, E, [['dmg', 6], ['apply', 'weak', 1], ['block', 3]], { fx: [['dmg', 8], ['apply', 'weak', 1], ['block', 5]] }, { art: 'ice' });
   c('m_glacier', '氷河', 'mage', S, 'uncommon', 2, ALL, [['block', 13], ['apply', 'weak', 1]], { fx: [['block', 17], ['apply', 'weak', 1]] }, { art: 'ice' });
   c('m_icearmor', '氷の鎧', 'mage', P, 'uncommon', 1, N, [['self', 'chillAura', 1], ['block', 4]], { fx: [['self', 'chillAura', 1], ['block', 8]] }, { art: 'ward' });
-  c('m_overload', '過負荷', 'mage', S, 'common', 0, N, [['energy', 2], ['add', 'dazed', 1]], { fx: [['energy', 2], ['draw', 1], ['add', 'dazed', 1]] }, { art: 'bolt' });
+  c('m_overload', '過負荷', 'mage', S, 'common', 0, N, [['energy', 1], ['add', 'dazed', 1]], { fx: [['energy', 1], ['draw', 1], ['add', 'dazed', 1]] }, { art: 'bolt' });
   c('m_study', '研究', 'mage', S, 'common', 1, N, [['draw', 2], ['block', 3]], { fx: [['draw', 3], ['block', 3]] }, { art: 'book' });
-  c('m_beam', '魔光線', 'mage', A, 'uncommon', -1, E, [['dmg', 9, 'X']], { fx: [['dmg', 12, 'X']] }, { art: 'orb' });
+  c('m_beam', '魔光線', 'mage', A, 'uncommon', -1, E, [['dmg', 8, 'X']], { fx: [['dmg', 11, 'X']] }, { art: 'orb' });
   c('m_archmage', '大魔導', 'mage', P, 'rare', 3, N, [['self', 'mana', 1], ['self', 'wisdom', 1]], { cost: 2 }, { art: 'crown' });
-  c('m_drain', 'マナ吸収', 'mage', A, 'uncommon', 1, E, [['dmg', 7], ['energy', 1]], { fx: [['dmg', 10], ['energy', 1]] }, { art: 'swirl' });
+  c('m_drain', 'マナ吸収', 'mage', A, 'uncommon', 1, E, [['dmg', 6], ['energy', 1]], { fx: [['dmg', 9], ['energy', 1]] }, { art: 'swirl' });
   c('m_moon', '月光', 'mage', S, 'common', 1, N, [['block', 7], ['draw', 1]], { fx: [['block', 10], ['draw', 1]] }, { art: 'moon' });
   c('m_flare', '閃光弾', 'mage', A, 'common', 1, ALL, [['dmg', 4], ['apply', 'weak', 1]], { fx: [['dmg', 6], ['apply', 'weak', 1]] }, { art: 'boom' });
   c('m_rune', '魔法陣', 'mage', P, 'uncommon', 2, N, [['self', 'firePow', 1], ['self', 'chillAura', 1]], { cost: 1 }, { art: 'rune' });
   c('m_tome', '禁書', 'mage', S, 'rare', 0, N, [['loseHp', 3], ['draw', 3]], { fx: [['loseHp', 3], ['draw', 4]] }, { art: 'scroll', exhaust: true });
+  c('m_dispel', '解呪', 'mage', S, 'uncommon', 1, E, [['special', 'dispel']], { cost: 0 }, { art: 'rune', exhaust: true });
 
   // ===== 盗賊 =====
   c('r_stab', '短剣', 'rogue', A, 'starter', 1, E, [['dmg', 6]], { fx: [['dmg', 9]] }, { art: 'dagger' });
@@ -132,16 +134,17 @@
   c('r_spread', '伝染', 'rogue', S, 'uncommon', 1, E, [['special', 'spread']], { cost: 0 }, { art: 'cloud' });
   c('r_knifetrap', '刃の罠', 'rogue', A, 'rare', 1, E, [['special', 'knifeTrap', 2]], { fx: [['special', 'knifeTrap', 3]] }, { art: 'daggers' });
   c('r_hail', '投擲', 'rogue', S, 'common', 1, N, [['add', 'shiv', 2], ['block', 4]], { fx: [['add', 'shiv', 2], ['block', 7]] }, { art: 'dagger' });
-  c('r_shadowstep', '影歩き', 'rogue', S, 'uncommon', 1, N, [['block', 6], ['self', 'dex', 1]], { fx: [['block', 9], ['self', 'dex', 1]] }, { art: 'cloak' });
+  c('r_shadowstep', '影歩き', 'rogue', S, 'uncommon', 1, N, [['block', 8], ['self', 'dex', 1]], { fx: [['block', 11], ['self', 'dex', 1]] }, { art: 'cloak', exhaust: true });
   c('r_backflip', '宙返り', 'rogue', S, 'common', 1, N, [['block', 5], ['draw', 2]], { fx: [['block', 8], ['draw', 2]] }, { art: 'wind' });
   c('r_assassinate', '暗殺', 'rogue', A, 'rare', 2, E, [['dmg', 24]], { fx: [['dmg', 32]] }, { art: 'swordbig', exhaust: true });
   c('r_caltrops', 'まきびし', 'rogue', P, 'uncommon', 1, N, [['self', 'thorns', 3]], { fx: [['self', 'thorns', 5]] }, { art: 'spike' });
   c('r_adrenaline', 'アドレナリン', 'rogue', S, 'rare', 0, N, [['energy', 1], ['draw', 2]], { fx: [['energy', 2], ['draw', 2]] }, { art: 'bolt', exhaust: true });
   c('r_poisonbomb', '毒爆弾', 'rogue', A, 'uncommon', 2, ALL, [['dmg', 5], ['apply', 'poison', 4]], { fx: [['dmg', 7], ['apply', 'poison', 5]] }, { art: 'boom' });
   c('r_snipe', '狙撃', 'rogue', A, 'common', 1, E, [['dmg', 8], ['draw', 1]], { fx: [['dmg', 11], ['draw', 1]] }, { art: 'bow' });
-  c('r_toxicrain', '毒の雨', 'rogue', S, 'uncommon', 1, ALL, [['apply', 'poison', 4]], { fx: [['apply', 'poison', 6]] }, { art: 'toxic' });
+  c('r_toxicrain', '毒の雨', 'rogue', S, 'uncommon', 1, ALL, [['apply', 'poison', 3], ['draw', 1]], { fx: [['apply', 'poison', 4], ['draw', 1]] }, { art: 'toxic' });
   c('r_moonblade', '月影の刃', 'rogue', A, 'uncommon', 1, E, [['dmg', 4, 3]], { fx: [['dmg', 5, 3]] }, { art: 'moon' });
   c('r_secret', '秘伝書', 'rogue', P, 'rare', 1, N, [['self', 'accuracy', 2], ['self', 'dex', 1]], { fx: [['self', 'accuracy', 3], ['self', 'dex', 2]] }, { art: 'scroll' });
+  c('r_pierce', '貫通の刃', 'rogue', A, 'common', 1, E, [['special', 'pierce', 7]], { fx: [['special', 'pierce', 10]] }, { art: 'dagger' });
 
   // --- 追加：神官（奥義・回復・光の3軸） ---
   c('p_sermon', '説教', 'priest', S, 'common', 1, ALL, [['apply', 'weak', 1], ['gauge', 2]], { fx: [['apply', 'weak', 2], ['gauge', 2]] }, { art: 'book' });
@@ -152,12 +155,13 @@
   c('p_revelation', '天啓', 'priest', S, 'rare', 1, N, [['self', 'revelation', 1]], { cost: 0 }, { art: 'eye', exhaust: true });
   c('p_purge', '浄罪', 'priest', A, 'uncommon', 1, E, [['special', 'fullBonus', 9]], { fx: [['special', 'fullBonus', 12]] }, { art: 'sword' });
   c('p_silent', '黙祷', 'priest', S, 'common', 0, N, [['gauge', 2]], { fx: [['gauge', 3]] }, { art: 'book', retain: true });
-  c('p_cross', '十字斬', 'priest', A, 'uncommon', 2, E, [['dmg', 8, 2]], { fx: [['dmg', 11, 2]] }, { art: 'swords' });
-  c('p_nova', '聖なる波動', 'priest', A, 'uncommon', 1, ALL, [['dmg', 4], ['heal', 2]], { fx: [['dmg', 6], ['heal', 3]] }, { art: 'swirl' });
+  c('p_cross', '十字斬', 'priest', A, 'uncommon', 2, E, [['dmg', 9, 2]], { fx: [['dmg', 12, 2]] }, { art: 'swords' });
+  c('p_nova', '聖なる波動', 'priest', A, 'uncommon', 1, ALL, [['dmg', 5], ['heal', 2]], { fx: [['dmg', 7], ['heal', 3]] }, { art: 'swirl' });
   c('p_moonprayer', '月の祈り', 'priest', S, 'common', 1, N, [['heal', 3], ['draw', 1], ['gauge', 1]], { fx: [['heal', 4], ['draw', 2], ['gauge', 1]] }, { art: 'moon', exhaust: true });
   c('p_holyaxe', '聖斧', 'priest', A, 'common', 2, E, [['dmg', 13], ['gauge', 2]], { fx: [['dmg', 17], ['gauge', 2]] }, { art: 'holyaxe' });
   c('p_sigil', '聖印', 'priest', P, 'uncommon', 2, N, [['self', 'radiance', 2], ['self', 'grace', 1]], { cost: 1 }, { art: 'sigil' });
   c('p_scripture', '聖典', 'priest', S, 'rare', 1, N, [['draw', 2], ['energy', 1], ['gauge', 2]], { cost: 0 }, { art: 'scroll', exhaust: true });
+  c('p_exorcise', '退魔', 'priest', A, 'uncommon', 1, E, [['special', 'exorcise', 7], ['gauge', 1]], { fx: [['special', 'exorcise', 10], ['gauge', 1]] }, { art: 'holy' });
 
   // ===== 共通（解放で出現） =====
   c('n_firstaid', '応急処置', 'neutral', S, 'common', 1, N, [['heal', 6]], { fx: [['heal', 9]] }, { art: 'heart', exhaust: true, lock: 1 });
@@ -178,13 +182,13 @@
   // ===== 神官（奥義ゲージを溜めて奥義を連発する） =====
   c('p_smite', '聖撃', 'priest', A, 'starter', 1, E, [['dmg', 6]], { fx: [['dmg', 9]] }, { art: 'holy' });
   c('p_guard', '祈りの守り', 'priest', S, 'starter', 1, N, [['block', 5]], { fx: [['block', 8]] }, { art: 'shield' });
-  c('p_prayer', '祈祷', 'priest', S, 'starter', 1, N, [['block', 4], ['gauge', 3]], { fx: [['block', 6], ['gauge', 4]] }, { art: 'book' });
+  c('p_prayer', '祈祷', 'priest', S, 'starter', 1, N, [['block', 5], ['gauge', 3]], { fx: [['block', 8], ['gauge', 4]] }, { art: 'book' });
   c('p_ray', '光線', 'priest', A, 'common', 1, E, [['dmg', 7], ['gauge', 2]], { fx: [['dmg', 10], ['gauge', 2]] }, { art: 'bolt' });
   c('p_halo', '光の輪', 'priest', A, 'common', 1, ALL, [['dmg', 5], ['gauge', 1]], { fx: [['dmg', 8], ['gauge', 1]] }, { art: 'swirl' });
   c('p_chant', '詠唱', 'priest', S, 'common', 0, N, [['gauge', 3], ['draw', 1]], { fx: [['gauge', 5], ['draw', 1]] }, { art: 'book' });
   c('p_aegis', '加護の盾', 'priest', S, 'common', 1, N, [['block', 7], ['gauge', 2]], { fx: [['block', 10], ['gauge', 2]] }, { art: 'shield' });
   c('p_mend', '癒しの手', 'priest', S, 'common', 1, N, [['heal', 5], ['block', 3]], { fx: [['heal', 7], ['block', 5]] }, { art: 'heart', exhaust: true });
-  c('p_rebuke', '叱責', 'priest', A, 'common', 1, E, [['dmg', 6], ['apply', 'weak', 1]], { fx: [['dmg', 8], ['apply', 'weak', 2]] }, { art: 'down' });
+  c('p_rebuke', '叱責', 'priest', A, 'common', 1, E, [['dmg', 7], ['apply', 'weak', 1]], { fx: [['dmg', 9], ['apply', 'weak', 2]] }, { art: 'down' });
   c('p_bolts', '聖弾', 'priest', A, 'common', 1, RND, [['dmg', 3, 3]], { fx: [['dmg', 4, 3]] }, { art: 'star' });
   c('p_radiant', '光輝の剣', 'priest', A, 'common', 1, E, [['special', 'gaugeStrike', 4]], { fx: [['special', 'gaugeStrike', 7]] }, { art: 'sword' });
   c('p_devotion', '献身', 'priest', P, 'uncommon', 1, N, [['self', 'devotion', 2]], { fx: [['self', 'devotion', 3]] }, { art: 'cup' });
@@ -277,6 +281,10 @@
           else if (a === 'bane') parts.push(`${b}ダメージ。対象が毒なら2倍。`);
           else if (a === 'fullBonus') parts.push(`${b}ダメージ。奥義ゲージが満タンなら2倍。`);
           else if (a === 'doubleBlock') parts.push('現在のブロックを2倍にする。');
+          else if (a === 'crush') parts.push(`対象のブロックを壊し、${b}ダメージ。`);
+          else if (a === 'dispel') parts.push('対象の強化（筋力・金属化・棘・結界・再生・激昂など）をすべて消す。');
+          else if (a === 'pierce') parts.push(`ブロックを無視して${b}ダメージ。`);
+          else if (a === 'exorcise') parts.push(`${b}ダメージ。特性を持つ敵には2倍。`);
           break;
       }
     }

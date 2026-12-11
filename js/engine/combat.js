@@ -32,6 +32,7 @@
   FD.calcAttack = function (src, t, base, isShiv) {
     let d = base;
     if (src) {
+      if (src.dmgMul) d = Math.round(d * src.dmgMul);
       d += (src.st.str || 0) + (src.dmgPlus || 0);
       if (isShiv) d += (src.st.accuracy || 0);
       if (src.st.weak) d = Math.floor(d * 0.75);
@@ -60,6 +61,12 @@
     if (isAttack && src && src.isPlayer && src.st.envenom && dmg > 0 && !t.dead) FD.applySt(t, 'poison', src.st.envenom);
     if (isAttack && src && t.st.thorns && !src.dead) FD.dealDamage(null, src, t.st.thorns, false);
     if (isAttack && src && !src.isPlayer && t.isPlayer && t.st.chillAura && !src.dead) FD.applySt(src, 'weak', t.st.chillAura);
+    // 敵の特性
+    if (isAttack && src && !src.isPlayer && t.isPlayer && dmg > 0 && !src.dead) {
+      if (src.st.leech) { const h = Math.min(Math.ceil(dmg / 2), src.maxHp - src.hp); if (h > 0) { src.hp += h; fx({ t: 'heal', tgt: tid(src), n: h, hp: src.hp }); } }
+      if (src.st.fang) FD.applySt(t, 'poison', src.st.fang);
+    }
+    if (isAttack && !t.isPlayer && t.st.fury && dmg > 0 && hpOf(t) > 0 && (t.furyN || 0) < 3) { t.furyN = (t.furyN || 0) + 1; FD.addSt(t, 'str', t.st.fury); }
     if (hpOf(t) <= 0) onDeath(t);
     else if (!t.isPlayer && t.st.phase2 && t.hp <= t.maxHp / 2) phase2(t);
     return dmg;
@@ -79,6 +86,7 @@
     }
     t.dead = true; t.block = 0;
     fx({ t: 'die', tgt: tid(t) });
+    if (t.st.hex) { addCardTo('wound', 1, 'discard'); fx({ t: 'msg', tgt: 'p', text: '呪詛：傷×1', col: '#c0a0e0' }); }
     FD.S.stats.kills++;
     // 首領を倒すと手下は逃げ出す
     if (FD.ENEMIES[t.id].leader) FD.alive().forEach(e => { e.dead = true; e.gone = true; fx({ t: 'die', tgt: tid(e) }); fx({ t: 'msg', tgt: tid(e), text: '逃げ出した' }); });
@@ -153,7 +161,9 @@
     if (!d.elite && !d.boss && S.asc >= 2) { hp = Math.round(hp * 1.1); dmgPlus = 1; }
     if (d.boss && S.asc >= 4) { hp = Math.round(hp * 1.15); dmgPlus = 2; }
     if (d.elite && S.asc >= 5) dmgPlus = 2;
-    const e = { id, name: d.name, hp, maxHp: hp, block: 0, st: Object.assign({}, d.init || {}), dmgPlus,
+    // 敵の攻撃力：第2幕+10%、第3幕+20%
+    const dmgMul = [1, 1, 1.1, 1.2][S.act] || 1;
+    const e = { id, name: d.name, hp, maxHp: hp, block: 0, st: Object.assign({}, d.init || {}), dmgPlus, dmgMul,
       pat: d.pattern || null, pi: 0, hist: [], intent: null, dead: false };
     if (d.pattern) e.pi = d.loopFrom === undefined && !d.boss && !d.elite ? Math.floor(FD.R() * d.pattern.length) : 0;
     return e;
@@ -193,7 +203,7 @@
     const C = FD.C = S.combat = {
       kind, turn: 0, energy: 0, fx: [], over: false, phase: 'player', eidx: 0,
       player: { isPlayer: true, block: 0, st: {}, gauge: 0 },
-      enemies: encIds.map(makeEnemy),
+      enemies: encIds.map(id => { const e = makeEnemy(id); FD.rollTraits(e, kind); return e; }),
       draw: [], hand: [], discard: [], exhaust: [],
       attacksThisTurn: 0, cardsThisTurn: 0, drawBonus1: 0, energyBonus1: 0,
     };
@@ -428,6 +438,13 @@
       case 'finisher': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, n * C.attacksThisTurn), true); break;
       case 'execute': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, target.st.vuln ? n * 2 : n), true); break;
       case 'doubleBlock': if (p.block > 0) gainBlock(p, p.block, false); break;
+      case 'crush': if (target) { if (target.block) { target.block = 0; fx({ t: 'block', tgt: tid(target), n: 0, block: 0 }); fx({ t: 'msg', tgt: tid(target), text: '防御破壊' }); } FD.dealDamage(p, target, FD.calcAttack(p, target, n), true); } break;
+      case 'dispel': if (target) {
+        ['str', 'metal', 'thorns', 'artifact', 'mend', 'regen', 'fury', 'ritual', 'leech', 'fang', 'enrage'].forEach(k => { if (target.st[k] > 0) delete target.st[k]; });
+        fx({ t: 'msg', tgt: tid(target), text: '解呪' }); fx({ t: 'stset', tgt: tid(target) });
+      } break;
+      case 'pierce': if (target) { const b0 = target.block; target.block = 0; FD.dealDamage(p, target, FD.calcAttack(p, target, n), true); if (!target.dead) target.block = b0; } break;
+      case 'exorcise': if (target) FD.dealDamage(p, target, FD.calcAttack(p, target, target.traits && target.traits.length ? n * 2 : n), true); break;
       case 'slayer': if (target) {
         const big = FD.ENEMIES[target.id].elite || FD.ENEMIES[target.id].boss;
         FD.dealDamage(p, target, FD.calcAttack(p, target, big ? n * 2 : n), true);
@@ -511,6 +528,7 @@
     // 敵のターン終了処理
     if (e.st.metal) gainBlock(e, e.st.metal, false);
     if (e.st.ritual) FD.addSt(e, 'str', e.st.ritual);
+    if (e.st.mend && e.hp < e.maxHp) { const h = Math.min(e.st.mend, e.maxHp - e.hp); e.hp += h; fx({ t: 'heal', tgt: tid(e), n: h, hp: e.hp }); }
     if (e.st.regen) { const h = Math.min(e.st.regen, e.maxHp - e.hp); e.hp += h; fx({ t: 'heal', tgt: tid(e), n: h, hp: e.hp }); e.st.regen--; if (!e.st.regen) delete e.st.regen; }
     decDebuffs(e);
     e.acted = true;
@@ -519,7 +537,7 @@
     const C = FD.C;
     // 膠着防止：30ターンを超えたら敵が毎ターン強くなる
     if (C.turn >= 30) FD.alive().forEach(e => { FD.addSt(e, 'str', 3); fx({ t: 'msg', tgt: tid(e), text: '狂暴化' }); });
-    FD.alive().forEach(e => { if (e.fresh) delete e.fresh; else chooseIntent(e); e.acted = false; });
+    FD.alive().forEach(e => { if (e.fresh) delete e.fresh; else chooseIntent(e); e.acted = false; e.furyN = 0; });
     FD.startPlayerTurn();
   }
   // シミュレーション用：敵ターンを一気に進める

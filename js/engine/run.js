@@ -192,7 +192,9 @@
       if (S.act >= 3) { FD.rollDrop('boss'); FD.endRun(true); return; }
     }
     const noGold = FD.hasRelic('scales');
-    const gold = noGold ? 0 : kind === 'boss' ? FD.ri(70, 85) : kind === 'elite' ? FD.ri(28, 38) : FD.ri(12, 20);
+    // 特性つきの敵を倒すと金貨が多め
+    const traitN = FD.C ? FD.C.enemies.reduce((a, e) => a + (e.traits ? e.traits.length : 0), 0) : 0;
+    const gold = noGold ? 0 : (kind === 'boss' ? FD.ri(70, 85) : kind === 'elite' ? FD.ri(28, 38) : FD.ri(12, 20)) + traitN * (kind === 'normal' ? 6 : 10);
     const nCards = 3 + FD.relicSum('cardChoices');
     const loot = FD.rollDrop(kind);
     S.reward = {
@@ -255,7 +257,7 @@
   FD.restHealAmount = function () {
     const S = FD.S;
     if (FD.hasRelic('dragonheart')) return 0;
-    return Math.floor(S.maxHp * (S.asc >= 3 ? 0.25 : 0.3)) + FD.relicSum('restBonus');
+    return Math.floor(S.maxHp * (S.asc >= 3 ? 0.2 : 0.25)) + FD.relicSum('restBonus');
   };
   FD.rest = function () {
     const S = FD.S; if (S.restDone) return;

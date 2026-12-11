@@ -239,3 +239,45 @@
   };
   FD.ACT_NAMES = { 1: '囁きの森', 2: '骸の古城', 3: '魔王城' };
 })();
+
+// ===== 敵の特性（登場時から付いている強化。二つ名が付く） =====
+(function () {
+  'use strict';
+  const T = FD.TRAITS = {
+    fierce: { n: '凶暴', pre: '凶暴な', d: '筋力を持って登場', apply: (e, a) => { e.st.str = (e.st.str || 0) + 1 + a; } },
+    tough:  { n: '屈強', pre: '屈強な', d: '最大HP+25%', apply: e => { e.hp = e.maxHp = Math.round(e.maxHp * 1.25); } },
+    iron:   { n: '鉄皮', pre: '鉄皮の', d: '毎ターンブロックを得る', apply: (e, a) => { e.st.metal = (e.st.metal || 0) + 2 + a; } },
+    thorny: { n: '棘', pre: '棘の', d: 'アタックを受けると反撃', apply: (e, a) => { e.st.thorns = (e.st.thorns || 0) + 1 + a; } },
+    warded: { n: '結界', pre: '結界の', d: 'デバフを2回無効化', apply: e => { e.st.artifact = (e.st.artifact || 0) + 2; } },
+    mend:   { n: '再生', pre: '再生する', d: '毎ターンHP回復', apply: (e, a) => { e.st.mend = (e.st.mend || 0) + 1 + a * 2; } },
+    fury:   { n: '激昂', pre: '激昂する', d: 'HPダメージを受けると筋力+1（1ターン3回まで）', apply: e => { e.st.fury = 1; } },
+    leech:  { n: '吸血', pre: '吸血の', d: '与えたダメージの半分を回復', apply: e => { e.st.leech = 1; } },
+    fang:   { n: '毒牙', pre: '毒牙の', d: '攻撃が当たると毒', apply: (e, a) => { e.st.fang = a >= 3 ? 2 : 1; } },
+    haste:  { n: '加速', pre: '加速する', d: '毎ターン筋力+1', apply: e => { e.st.ritual = (e.st.ritual || 0) + 1; } },
+    hex:    { n: '呪詛', pre: '呪詛の', d: '倒すと山札に「傷」が入る', apply: e => { e.st.hex = 1; } },
+  };
+  // 攻撃しない敵（召喚役など）には意味のない特性を除く
+  const atkOnly = ['leech', 'fang', 'fierce', 'haste'];
+  FD.traitChance = function (kind, act, asc) {
+    if (kind === 'elite') return 1;
+    if (kind === 'boss') return asc >= 4 ? 1 : 0;
+    return Math.min(0.9, [0, 0.15, 0.3, 0.45][act] + (asc >= 1 ? 0.15 : 0) + 0.05 * asc);
+  };
+  FD.rollTraits = function (e, kind) {
+    const S = FD.S;
+    if (!S) return;
+    if (FD.R() >= FD.traitChance(kind, S.act, S.asc)) return;
+    const n = kind === 'elite' && S.asc >= 3 ? 2 : 1;
+    const d = FD.ENEMIES[e.id];
+    const canAtk = Object.values(d.moves).some(m => m.fx.some(f => f[0] === 'dmg' || f[0] === 'drain'));
+    let pool = Object.keys(T).filter(k => canAtk || !atkOnly.includes(k));
+    e.traits = [];
+    for (let i = 0; i < n && pool.length; i++) {
+      const k = pool[Math.floor(FD.R() * pool.length)];
+      pool = pool.filter(x => x !== k);
+      e.traits.push(k);
+      T[k].apply(e, S.act);
+    }
+    e.name = T[e.traits[0]].pre + e.name;
+  };
+})();
