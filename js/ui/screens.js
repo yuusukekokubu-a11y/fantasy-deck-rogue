@@ -5,7 +5,7 @@
 
   const NODE_ICON = { fight: ['swords'], elite: ['skull', '#ff6060'], event: ['quest'], shop: ['coin'], rest: ['fire'], treasure: ['chest'], boss: ['crown'] };
   const NODE_JP = { fight: '戦闘', elite: 'エリート', event: 'イベント', shop: '商店', rest: '休憩', treasure: '宝箱', boss: 'ボス' };
-  const ASC_DESC = ['通常の難易度', 'エリートのHP+20%', '通常の敵のHP+10%・攻撃+1', '休憩所の回復量25%・ポーション枠-1', 'ボスのHP+15%・攻撃+2', '呪縛入りデッキ・エリートの攻撃+2'];
+  const ASC_DESC = ['通常の難易度', '特性つきの敵が増える・エリートのHP+20%', '通常の敵のHP+10%・攻撃+1', 'エリートの特性が2つ・休憩所の回復量20%・ポーション枠-1', 'ボスにも特性・ボスのHP+15%・攻撃+2', '呪縛入りデッキ・エリートの攻撃+2'];
 
   // ===== タイトル =====
   SC.title = {

@@ -4,13 +4,13 @@
   FD.CHARS = {
     knight: { id: 'knight', name: '騎士', hp: 88, spr: 'knight', col: '#e8c040',
       desc: '堅いブロックと重い一撃で戦う。筋力や金属化で長期戦に強い。' },
-    mage: { id: 'mage', name: '魔導士', hp: 72, spr: 'mage', col: '#5a8cff',
+    mage: { id: 'mage', name: '魔導士', hp: 76, spr: 'mage', col: '#5a8cff',
       desc: '火傷と全体攻撃、エネルギーとドローを操る。体力は低め。',
       unlockText: '第1幕のボスを初めて倒す（または名声ランク3）' },
     rogue: { id: 'rogue', name: '盗賊', hp: 72, spr: 'rogue', col: '#6ed14a',
       desc: '毒と投げナイフの連打。手数で押し切る。',
       unlockText: '魔王を初めて倒す（または名声ランク6）' },
-    priest: { id: 'priest', name: '神官', hp: 80, spr: 'priest', col: '#fff0a0',
+    priest: { id: 'priest', name: '神官', hp: 88, spr: 'priest', col: '#fff0a0',
       desc: '祈りで奥義ゲージを溜め、奥義を何度も放つ。回復もできる。',
       unlockText: '名声ランク4に到達する' },
   };
@@ -34,7 +34,7 @@
       { name: '死の霧', tgt: 'all', fx: [['apply', 'poison', 6], ['block', 4]], desc: '敵全体に毒6。ブロック4を得る。' },
     ],
     priest: [
-      { name: '審判の光', tgt: 'all', fx: [['dmg', 8], ['heal', 5]], desc: '敵全体に8ダメージ、HPを5回復。' },
+      { name: '審判の光', tgt: 'all', fx: [['dmg', 12], ['heal', 5]], desc: '敵全体に12ダメージ、HPを5回復。' },
       { name: '聖域展開', tgt: 'none', fx: [['block', 15], ['self', 'grace', 2]], desc: 'ブロック15を得て、恩寵+2（毎ターン終了時にHP2回復）。' },
       { name: '神託', tgt: 'none', fx: [['energy', 2], ['draw', 2], ['gauge', 3]], desc: 'エネルギー+2、2枚引き、奥義ゲージ+3。' },
     ],

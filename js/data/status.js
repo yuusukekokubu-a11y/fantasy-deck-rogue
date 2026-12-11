@@ -34,6 +34,11 @@
     grace:    { n: '恩寵', c: '#ffe0a0', icon: 'cup', d: x => `ターン終了時にHPを${x}回復` },
     radiance: { n: '輝き', c: '#fff4a0', icon: 'holy', d: x => `HPを回復するたび敵全体に${x}ダメージ` },
     revelation:{ n: '天啓', c: '#d0a0ff', icon: 'eye', d: x => `次の奥義が2回発動する` },
+    mend:     { n: '再生', c: '#5be88a', icon: 'heart', d: x => `ターン終了時にHPを${x}回復` },
+    fury:     { n: '激昂', c: '#ff5050', icon: 'roar', d: x => `HPにダメージを受けると筋力+${x}（1ターン3回まで）` },
+    leech:    { n: '吸血', c: '#e04060', icon: 'fang', d: () => `与えたダメージの半分を回復` },
+    fang:     { n: '毒牙', c: '#6ed14a', icon: 'fang', d: x => `攻撃がHPに当たると毒${x}` },
+    hex:      { n: '呪詛', c: '#a060c0', icon: 'skull', d: () => `倒すと山札に「傷」が1枚入る` },
     phase2:   { n: '真の姿', c: '#a020c0', icon: 'skull', d: () => `HPが半分を切ると覚醒する` },
   };
   FD.DEBUFFS = ['vuln', 'weak', 'poison', 'burn'];

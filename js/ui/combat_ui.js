@@ -190,7 +190,8 @@
       return;
     }
     FD.sfx('tap');
-    UI.modal(`<div class="tip">${UI.enemySpr(e, 56)}<div><div class="tn">${esc(e.name)}　HP ${e.hp}/${e.maxHp}${e.block ? `　ブロック${e.block}` : ''}</div><div class="td">${esc(intentText(e))}</div></div></div><hr style="border-color:#0006">` + UI.statusTipHtml(e.st));
+    const tr = (e.traits || []).map(k => `<div class="trait"><b>特性：${FD.TRAITS[k].n}</b>　${FD.TRAITS[k].d}</div>`).join('');
+    UI.modal(`<div class="tip">${UI.enemySpr(e, 56)}<div><div class="tn">${esc(e.name)}　HP ${e.hp}/${e.maxHp}${e.block ? `　ブロック${e.block}` : ''}</div><div class="td">${esc(intentText(e))}</div></div></div>${tr}<hr style="border-color:#0006">` + UI.statusTipHtml(e.st));
   };
   A.tapPlayer = () => {
     FD.sfx('tap');
@@ -388,6 +389,10 @@
     const C = FD.C;
     if (C.kind === 'boss') { UI.banner('ボス：' + C.enemies[0].name); FD.sfx('bighit'); }
     else if (C.kind === 'elite') { UI.banner('エリート：' + C.enemies[0].name); FD.sfx('hit'); }
+    else {
+      const tr = [...new Set(C.enemies.flatMap(e => e.traits || []))];
+      if (tr.length) { UI.banner('特性：' + tr.map(k => FD.TRAITS[k].n).join('・')); FD.sfx('debuff'); }
+    }
   };
 
   UI.resumeCombat = function () {

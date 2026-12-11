@@ -504,3 +504,4 @@ h2 { font-size: 20px; text-shadow: 2px 2px 0 var(--line); }
 .card.k-rogue { --rib: linear-gradient(90deg, #0c2a18, #1a4a30, #0c2a18); }
 .card.k-priest { --rib: linear-gradient(90deg, #3e2e0c, #6a5420, #3e2e0c); }
 .card.k-neutral { --rib: linear-gradient(90deg, #26263a, #3e3e56, #26263a); }
+.trait { font-size: 12px; margin-top: 4px; color: #ffb080; } .trait b { color: #ff9050; }
