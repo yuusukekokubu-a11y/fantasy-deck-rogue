@@ -223,6 +223,8 @@
   };
   FD.canUpgrade = function (card) {
     const d = CARDS[card.id];
+    // 刻印つきのカード（ドロップ・錬成品）は強化できない（強化で刻印の効果が打ち消されることがあるため）
+    if ((card.ins && card.ins.length) || card.uq) return false;
     return !card.up && d.cls !== 'status' && d.cls !== 'curse';
   };
 

@@ -9,7 +9,7 @@
     const aff = FD.affixText(c);
     return `<div class="cardgrid">${UI.cardHtml(c, { big: true })}</div>
       <div class="center" style="margin:4px 0">${gradeLabel(c)}・${FD.CHARS[FD.CARDS[c.id].cls].name}のカード</div>
-      ${aff.length ? `<div class="panel" style="font-size:12px">${aff.map(a => `<div>${esc(a)}</div>`).join('')}</div>` : '<p class="center dim" style="font-size:12px">刻印なし</p>'}`;
+      ${aff.length ? `<div class="panel" style="font-size:12px">${aff.map(a => `<div>${esc(a)}</div>`).join('')}<div class="dim" style="margin-top:4px">※刻印つきのカードは強化できない</div></div>` : '<p class="center dim" style="font-size:12px">刻印なし</p>'}`;
   };
 
   SC.stash = {
